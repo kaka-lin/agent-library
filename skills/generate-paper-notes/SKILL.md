@@ -1,26 +1,20 @@
 ---
 name: generate-paper-notes
-description: 讀論文並生成 README.md（簡介）與 paper_notes.md（詳細筆記）的完整流程
+description: 讀一篇論文（arXiv 或 PDF），產出 README.md（簡介）與 paper_notes.md（詳細筆記）。使用者給論文連結或 PDF、要求整理論文筆記或摘要時使用。
 ---
 
 # Paper Notes Generator
 
-讀一篇論文（arXiv 或 PDF），自動產出兩個 Markdown 檔案：
+輸入：論文的 arXiv 連結或 PDF 路徑，以及輸出的目標目錄。產出兩個檔案：
 
 - **README.md**：高階概覽，讓讀者快速掌握重點
 - **paper_notes.md**：詳細的論文筆記，涵蓋架構、訓練策略、實驗結果等
-
-## 使用方式
-
-```text
-使用者提供：論文的 arXiv 連結或 PDF 路徑，以及要輸出的目標目錄
-```
 
 ## 流程步驟
 
 ### 1. 閱讀論文全文
 
-使用 `read_url_content` 讀取論文的 arXiv HTML 版本（優先），或請使用者提供 PDF。
+優先抓取論文的 arXiv HTML 版本；拿不到時請使用者提供 PDF。
 
 - 逐 chunk 閱讀，確保涵蓋所有 section（Abstract、Introduction、Architecture、Training、Experiments、Conclusion 等）
 - 記錄每個 section 的核心要點
@@ -135,19 +129,16 @@ description: 讀論文並生成 README.md（簡介）與 paper_notes.md（詳細
 
 ### 6. 格式檢查
 
-完成後進行最終格式檢查：
+完成後檢查：
 
-- [ ] 標題層級正確（H1 → H2 → H3，不跳級）
-- [ ] 無多餘空行（section 之間只保留一個空行）
-- [ ] 圖片位置合理（圖片在上，文字描述在下，引用「如上圖」）
-- [ ] 無 `---` 分隔線（使用空行分隔 section 即可）
+- [ ] 圖片在上、文字描述在下，引用時寫「如上圖」
 - [ ] `README.md` 的 `[!NOTE]` 正確連結到 `paper_notes.md`
 - [ ] 術語風格統一（不混用中英翻譯）
-- [ ] 內容與論文一致，無遺漏重要 section
+- [ ] 內容與論文一致，沒有遺漏重要 section
 
 ### 7. 請使用者審閱
 
-使用 `notify_user` 請使用者審閱 `README.md` 和 `paper_notes.md`，附上：
+請使用者審閱 `README.md` 和 `paper_notes.md`，附上：
 
 - 兩個檔案的路徑
 - 簡要的結構說明
