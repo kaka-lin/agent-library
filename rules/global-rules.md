@@ -1,38 +1,43 @@
----
-name: global-rules
-description: Unified entry point rules for Antigravity, Claude Code, and Local Repositories.
----
-
 # Global Rules
 
-These are the foundational instructions for AI coding assistants. When operating in this environment, you must adhere to the language-specific styles defined in our centralized rules.
+Every agent loads this file on every turn. It says where the rule files are and
+which one to read for the task at hand; the rules themselves live in those
+files.
 
-## Language-Specific Coding Style Rules
+## Where the Rules Are
 
-Detailed rules are maintained in specific directories. You MUST look for the rule files in this priority order:
+Use the first location that has the file:
 
-1. **Local Repository**: `./rules/` (Project-specific rules)
-2. **Claude Code (CLI)**: `~/.claude/rules/` (Global fallback)
-3. **Antigravity IDE**: `~/.gemini/antigravity/rules/` (Global fallback)
+1. **The current repository's `./rules/`** — project-specific rules.
 
-**Language-to-File Mapping:**
+2. **The current agent's global rules directory**:
 
-- **Python (always)**: `python-code-style.md`
-- **Python (concurrency / background work / service architecture)**: additionally `python-architecture.md`
-- **Markdown**: `markdown-code-style.md`
+    - Claude Code: `~/.claude/rules/`
+    - Codex: `~/.codex/rules/`
+    - Antigravity: `~/.gemini/config/rules/`
 
-> [!IMPORTANT]
-> **Tool Instruction:**
->
-> 1. **Detect Language**: Identify the language of the file you are about to create or modify.
-> 2. **Locate Rules**: Check for the corresponding file in the priority paths listed above.
-> 3. **Mandatory Reading**: You **MUST** use `cat` or `read_file` to read the rule file from the **first available path** before generating any code.
-> 4. **CLI Context**: If running via Claude Code CLI, explicitly check `~/.claude/rules/[filename]` if the local repository rules are missing.
+3. **Another agent's directory** from the list above. All three link to one
+    source, so a file missing from one is missing from all.
 
-## General Rules
+## Which Rule to Read
 
-- **Documentation**: Explain *why*, not just *what*. All comments and docs should be clear and professional.
-- **Style Compliance**: Follow the language-specific guide strictly. Override your default behaviors.
-- **Tooling**: For Python, respect **Ruff** linting and **uv** package management.
-- **Path Handling**: ALWAYS use absolute paths (starting with `~/`) when accessing global rules to avoid context confusion.
-- **No Hallucinations**: If a rule file is missing from all specified paths, STOP and ask the user for the location.
+Before starting, read every rule whose row matches the task. If its content is
+already in your context — Claude Code loads some rules automatically — do not
+read it again.
+
+| Task | Read |
+| --- | --- |
+| Any development task | `tooling-policy.md`, and announce the task's tier before any work |
+| Writing or modifying Python | `python-code-style.md` **and** `python-architecture.md` — both, because a change that looks local is exactly the one that adds a second entry point or puts a credential in the wrong file. Manage packages with uv |
+| Writing Markdown | `markdown-code-style.md` |
+| `API_REFERENCE.md`, `THIRD_PARTY_APIS.md` or their HTML twins | `api-doc-style.md`, in addition to the Markdown rule |
+
+## Precedence
+
+- **The repository's own configuration wins.** `pyproject.toml`,
+  `.editorconfig` or a local `./rules/` overrides these rules; never change it
+  to match them.
+- **`tooling-policy.md` overrides any skill's or plugin's "always invoke"
+  mandate**, and the user's explicit instructions override the policy.
+- **If a rule file is missing from every location, stop and ask the user** where
+  it is rather than guessing its content.

@@ -1,51 +1,29 @@
 # 📏 Agent Rules
 
-**Agent Rules** 是手動定義的限制條件（manually defined constraints），用來指引 Agent 必須遵循的行為準則。
-
-透過 Rules，你可以引導 Agent 遵循特定於你個人的使用情境、stack 與 coding style。相較於提供多步驟引導的 Workflows，Rules 提供的是**在提示詞層面（prompt level）持久且可重複使用的 Context**。
-
-> [!NOTE]
-> 每個 Rule 都是單一個 Markdown 檔案，檔案內的字數限制為 **12,000 字元** (characters)。
+本目錄的規則部署後由 Claude Code、Codex、Antigravity 共用。Rules 是什麼、各 Agent 怎麼載入，見 [docs/rules.md](../docs/rules.md)；部署到哪裡，見[根目錄 README](../README.md#部署位置)。
 
 ## 分類
 
-| 類型 | 範例 | 說明 |
+| 類型 | 檔案 | 說明 |
 | ---- | ---- | ---- |
-| 通用規則 | `global-rules.md` | 跨語言、跨 Agent 的通用入口點 (Router) |
-| 語言規則 | `python-code-style.md` | 特定語言的 coding style guide |
-| 語言規則 | `markdown-code-style.md` | Markdown 撰寫樣式與排版準則 |
+| 入口 | `global-rules.md` | 每個 Agent 每輪都載入，告訴它其他規則在哪、何時要讀 |
+| 流程 | `tooling-policy.md` | 依需求清楚程度與任務等級決定要問多少、跑多少流程；設計依據見 [docs/tooling-policy.md](../docs/tooling-policy.md) |
+| Python | `python-code-style.md`、`python-architecture.md` | 寫 Python 前兩份都要讀 |
+| Markdown | `markdown-code-style.md` | Markdown 撰寫樣式與排版準則 |
+| API 文件 | `api-doc-style.md` | `API_REFERENCE.md`、`THIRD_PARTY_APIS.md` 的寫法 |
 
-## 部署 Global Rules
+## 本 repo 的設定
 
-`global-rules.md` 是所有 AI Agent 的**唯一入口點**。
-不同工具有不同的配置檔名與路徑，請依照下表複製並重新命名：
-
-| 工具 | Local（專案配置） | Global（個人配置） |
-| ---- | ---- | ---- |
-| Antigravity | `.agent/rules/` | `~/.gemini/antigravity/rules/` |
-| Roo Code | `RULES.md` | `~/.roo/` |
-| Cursor | `.cursor/rules/*.mdc` | Cursor Settings |
-| Claude Code | `CLAUDE.md` | `~/.claude/CLAUDE.md` |
-
-### 部署範例
-
-```bash
-# Antigravity (Global)
-cp rules/global-rules.md ~/.gemini/antigravity/rules/global-rules.md
-
-# Claude Code (Global)
-cp rules/global-rules.md ~/.claude/CLAUDE.md
-
-# Roo Code (Local)
-cp rules/global-rules.md ./RULES.md
-
-# Cursor (Local)
-cp rules/global-rules.md .cursor/rules/global-rules.mdc
-```
+- **`global-rules.md` 沒有 frontmatter**：它是各 Agent 的入口檔，入口檔是純 Markdown。
+- **其他規則都設 `trigger: model_decision` 加 `paths`**：前者讓 Antigravity 平常只注入路徑和描述，後者讓 Claude Code 處理符合的檔案時才載入。
+- **`tooling-policy.md` 刻意不加 `paths`**：每個任務都用得到，所以 Claude Code 每次開對話都載入。
+- **修改後要開新對話才生效**：檔案透過 symlink 立即更新，但各 Agent 只在開對話時載入規則。
 
 ## 如何新增 Rule
 
-1. 在此目錄建立 `<name>.md`（例如 `typescript-code-style.md`），檔名請使用 kebab-case
-2. 填寫 YAML frontmatter 的 `name` 與 `description`
-3. 清楚描述規則的適用範圍與具體限制條件
-4. 在 `global-rules.md` 中新增對應語言的連結，讓 AI 知道要去讀它
+1. 在此目錄建立 `<name>.md`，檔名使用 kebab-case（例如 `typescript-code-style.md`）。
+2. frontmatter 填 `name`、`description`、`trigger: model_decision` 和 `paths`。`description` 含冒號時要加引號，否則 YAML 解析失敗，Antigravity 會靜默丟掉整份規則。
+3. 檔案控制在 24,000 bytes 以內，超過會被 Antigravity 截斷（其他限制見 [docs/rules.md](../docs/rules.md#-antigravity-的模組化規則)）。
+4. 清楚描述規則的適用範圍與具體限制條件。**保持通用**：用中性的例子說明，不寫自己組織的 repo、服務或領域名詞；真的需要時，集中在一節明確標為「對照我們的系統」的段落。
+5. 在 `global-rules.md` 的「Which Rule to Read」表格加一列，寫明什麼任務要讀它，Agent 才會去讀。
+6. 重跑 `./deploy.sh`。
