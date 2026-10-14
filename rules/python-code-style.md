@@ -2,6 +2,8 @@
 name: python-code-style
 description: Python code style — linting, formatting, naming conventions, and documentation standards
 trigger: model_decision
+paths:
+  - "**/*.py"
 ---
 
 # Python Code Style & Documentation
@@ -9,6 +11,12 @@ trigger: model_decision
 Consistent code style and clear documentation make codebases maintainable and collaborative. This rule covers modern Python tooling, naming conventions, type annotations, and documentation standards.
 
 **Apply when:** writing, reviewing, or refactoring Python code.
+
+**This file is the base, not the last word.** Every value here — line length,
+the `select` list, the target version — is a default. A repository's own
+`pyproject.toml` overrides it, and a repo that sets `line-length = 120` is not
+violating this guide; it is exercising the override. Read the repo's config
+before writing a line, and never "fix" it to match this file.
 
 ## 1. Automated Tooling
 
@@ -21,7 +29,7 @@ Use **ruff** as the single tool for linting and formatting. It replaces
 # pyproject.toml
 [tool.ruff]
 line-length = 100
-target-version = "py310"  # Adjust to your project's minimum Python version
+target-version = "py310"  # Adjust to the project's minimum supported Python version
 
 [tool.ruff.lint]
 select = [
@@ -54,105 +62,77 @@ ruff format .        # Format code
 
 ### 1.2 Type Checking — mypy or pyright
 
-Enable **strict** type checking for production code.
-
-**mypy:**
+Enable **strict** type checking for production code, and relax it for tests
+only:
 
 ```toml
 # pyproject.toml
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.10"  # Adjust to the project's minimum supported Python version
 strict = true
-warn_return_any = true
-warn_unused_ignores = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
 
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
 ```
 
-**pyright (alternative — faster):**
+`pyright` is the faster alternative and needs two lines — `pythonVersion` and
+`typeCheckingMode = "strict"` under `[tool.pyright]`. Pick one; running both
+buys disagreement, not coverage.
 
-```toml
-# pyproject.toml
-[tool.pyright]
-pythonVersion = "3.10"
-typeCheckingMode = "strict"
-```
+## 2. Naming Conventions
 
-## 2. Naming Conventions (PEP 8)
-
-Use **descriptive** names — clarity always beats brevity.
-
-| Element             | Style                  | Example                |
-| ------------------- | ---------------------- | ---------------------- |
-| Modules / files     | `snake_case`           | `user_repository.py`   |
-| Classes             | `PascalCase`           | `UserRepository`       |
-| Functions / methods | `snake_case`           | `get_user_by_email()`  |
-| Variables           | `snake_case`           | `retry_count`          |
-| Constants           | `SCREAMING_SNAKE_CASE` | `MAX_RETRY_ATTEMPTS`   |
-| Type variables      | `PascalCase`           | `T`, `ResponseT`       |
-| Internal members    | `_leading_underscore`  | `_internal_cache`      |
-| Acronyms in classes | Keep uppercase         | `HTTPClientFactory`    |
-
-```python
-# Constants — module-level, SCREAMING_SNAKE_CASE
-MAX_RETRY_ATTEMPTS = 3
-DEFAULT_TIMEOUT_SECONDS = 30
-API_BASE_URL = "https://api.example.com"
-
-
-class HTTPClientFactory:
-    """Factory for creating configured HTTP clients."""
-
-    def create_client(self, timeout: int = DEFAULT_TIMEOUT_SECONDS) -> httpx.Client:
-        """Create and return a new HTTP client instance."""
-        ...
-```
+Use **descriptive** names — clarity always beats brevity. Follow PEP 8 casing,
+with one choice of this guide's own: acronyms stay uppercase in class names —
+`HTTPClientFactory`, not `HttpClientFactory`.
 
 ### 2.1 Internal Names (Leading Underscore)
 
-Google's Python Style Guide defines **internal** as "internal to a module, or
-protected or private within a class". A single leading underscore therefore
-applies at *both* levels — it is not a class-only convention.
-
-| Type               | Public               | Internal                          |
-| ------------------ | -------------------- | --------------------------------- |
-| Modules            | `lower_with_under`   | `_lower_with_under`               |
-| Classes            | `CapWords`           | `_CapWords`                       |
-| Functions          | `lower_with_under()` | `_lower_with_under()`             |
-| Instance variables | `lower_with_under`   | `_lower_with_under` (protected)   |
-| Methods            | `lower_with_under()` | `_lower_with_under()` (protected) |
-
-Follow these four rules:
+A single leading underscore marks a name internal — to a module, or protected
+within a class. It applies at *both* levels. Four rules follow from it:
 
 - **Single underscore, never dunder.** Google discourages `__name` on instance
-  variables and methods, because name mangling "impacts readability and
-  testability, and isn't *really* private". Prefer `_name`.
-- **Module-level internals are legitimate**, not a smell. Google: "Prepending a
-  single underscore (`_`) has some support for protecting module variables and
-  functions (linters will flag protected member access)."
+  variables and methods: name mangling "impacts readability and testability,
+  and isn't *really* private".
+- **Module-level internals are legitimate**, not a smell — mutable module state
+  (locks, caches, registries) needs the underscore most, because outside
+  mutation breaks its invariants.
 - **Unit tests may read them.** Google: "it is okay for unit tests to access
-  protected constants from the modules under test." Do not add a constructor
+  protected constants from the modules under test." Never add a constructor
   parameter or an injection seam purely so a test can avoid touching `_name`.
-- **Use `_` and `__all__` together** — they do different jobs. `__all__`
-  controls `from module import *`; the underscore signals intent to readers and
-  linters, and does not stop a direct `from module import _name`.
+- **`_` and `__all__` do different jobs.** `__all__` controls
+  `from module import *`; the underscore signals intent to readers and linters,
+  and does not stop a direct `from module import _name`. Use both.
 
-In practice, module-level internals fall into three kinds. This grouping is an
-observation from real codebases rather than a rule from Google, but it is a
-useful check that a name deserves its underscore:
+### 2.2 Names Must State What the Thing Does
 
-1. **Mutable module state** — locks, caches, registries. These need the
-    underscore most, because outside mutation breaks invariants.
-2. **Constants** — lookup tables and defaults not meant for import.
-3. **Helper functions** — steps of a public function, not part of the surface.
+PEP 8 casing is mechanics. It says nothing about whether a name is any good. One test decides that:
 
-For scale: the standard library's `logging` module defines 21 module-level
-internals (`_lock`, `_handlers`, `_levelToName`, `_checkLevel()`, …) while also
-exporting a public `__all__`. A handful in one module is unremarkable.
+> **Will I still know what this means in two months, without the conversation
+> that produced it?**
+
+A name that only works while the design discussion is fresh has failed. Three
+failures show up again and again:
+
+- **Jargon from the discussion.** `due`, `outcome`, `payload` made sense in the
+  meeting. `ready`, `platform_result`, `request_body` still make sense alone.
+- **Abbreviation that saves nothing.** `cfg`, `res`, `tmp_lst`, `q`. The reader
+  pays for every one of them; the writer saved four keystrokes once.
+- **Placeholder names that shipped.** `utils.py`, `helpers.py`, `common.py`,
+  `data`, `process()`. These describe nothing and attract everything, which is
+  why they grow without limit. A module named for what it produces —
+  `report.py`, `invoice_rows.py` — has an obvious answer to "does this
+  belong here?"
+
+```python
+# Bad — needs the conversation to decode
+due = [k for k in slots if now > slots[k]]
+outcome = run(k, cfg)
+
+# Good — reads alone
+ready = [name for name in slots if now > slots[name]]
+platform_result = run_platform(platform_name, config)
+```
 
 ## 3. Imports
 
@@ -162,210 +142,125 @@ Group imports in three blocks, separated by a blank line, in this order:
 2. **Third-party packages**
 3. **Local / project imports**
 
-**Rules:**
+Within that:
 
 - **Omit empty blocks**: If a block has no imports, do not leave blank lines or headers for it.
 - **No headers**: Do not use comments like `# 1. Standard library` to label blocks; the grouping should be clear from the content and blank line separation.
 - Always use **absolute imports** (avoid relative imports like `from ..utils`).
-- Let `ruff` handle import sorting automatically (`I` rule enabled).
+- Let `ruff` handle import ordering (`I` rule enabled). It does two separate
+  jobs, and they carry different weight — see
+  [Grouping vs ordering](#31-grouping-vs-ordering).
 - Define `__all__` in modules that serve as public APIs to explicitly control
   exported names. This improves clarity and prevents internal symbols from
   leaking.
 
-```python
-import os
-from collections.abc import Callable
-from typing import Any
+### 3.1 Grouping vs Ordering
 
-import httpx
-from pydantic import BaseModel
-from sqlalchemy import Column
+`ruff`'s `I` rule does two things, and only one of them is non-negotiable:
 
-from myproject.models import User
-from myproject.services import UserService
+- **Grouping into three blocks is the rule.** It carries meaning: a reader sees
+  at a glance whether a dependency is the standard library, someone else's
+  package, or ours. Never turn this off.
+- **Alphabetical order inside a block is the default**, because it removes a
+  decision and prevents diffs that say nothing. In almost every file it is
+  strictly better than any order a human would pick.
+
+The exception is a file where **the order is itself information** — a registry
+or an `__init__.py` whose imports mirror a sequence that matters elsewhere
+(execution order, publishing order, a documented precedence). Alphabetising
+those erases the information.
+
+When that happens, open the escape hatch **for that one file**:
+
+```toml
+[tool.ruff.lint.per-file-ignores]
+# The registry lists platforms in publishing order; alphabetising loses that.
+"myproject/platforms/__init__.py" = ["I001"]
 ```
 
-```python
-# myproject/models/__init__.py
-__all__ = ["User", "UserRole", "Permission"]
+Do not drop `I` from the project's `select` list to win one file. That trades a
+single deliberate exception for every other file silently drifting, and the
+next person has no way to tell which files had a reason.
 
-from myproject.models.permission import Permission
-from myproject.models.user import User, UserRole
+For first-party detection to work at all, `src` must point at the import root
+when it is not the repository root:
+
+```toml
+[tool.ruff]
+src = ["skills/my-skill"]
 ```
+
+Without it every local import is classified as third-party and the three blocks
+collapse into two.
 
 ## 4. Type Annotations
 
-Modern Python code **must** include type hints for all public APIs.
+Modern Python code **must** annotate every parameter and return type of all
+public APIs.
 
-```python
-# Function signatures — always annotate parameters and return types
-def get_user(user_id: str) -> User | None:
-    """Retrieve a user by their unique identifier."""
-    ...
-
-
-# Use collections.abc for abstract types (Python 3.9+)
-from collections.abc import Callable, Sequence
-
-
-def process_items(
-    items: Sequence[Item],
-    callback: Callable[[Item], bool] | None = None,
-) -> list[Item]:
-    ...
-
-
-# Use built-in generics (Python 3.10+): list, dict, tuple, set
-def merge_configs(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
-    ...
-```
-
-**Guidelines:**
-
-- Use `X | None` instead of `Optional[X]` (Python 3.10+).
-- Use `X | Y` instead of `Union[X, Y]` (Python 3.10+).
-- Annotate `self` and `cls` return types with `-> Self` (`typing.Self`, Python 3.11+).
-- Use `TypeAlias` or the `type` statement (Python 3.12+) for complex types.
+- Use `X | None` instead of `Optional[X]`, and `X | Y` instead of `Union[X, Y]`.
+- Import abstract types such as `Callable` and `Sequence` from
+  `collections.abc`, not `typing`.
+- Use built-in generics — `list[str]`, `dict[str, Any]` — not `List` or `Dict`.
+- When the project's target version supports it (3.11+), annotate a method that
+  returns its own class with `-> Self` (`typing.Self`).
+- When the project's target version supports it (3.12+), use the `type`
+  statement for complex aliases; otherwise `TypeAlias`.
 
 ## 5. Docstrings — Google Style
 
-Write docstrings for **all public** classes, methods, and functions.
+Write docstrings for **all public** classes, methods, and functions, in Google
+style.
 
-### 5.1 Simple Function
-
-```python
-def get_user(user_id: str) -> User:
-    """Retrieve a user by their unique identifier."""
-    ...
-```
-
-### 5.2 Complex Function
+**`Raises:` follows the caller, not the visibility.** Write it on every function
+whose caller has to handle the error, a private helper included. A private
+`_parse_row()` that raises `ValueError` for its caller to translate into a
+domain error is exactly where the next reader needs to be told; a public
+function that raises nothing needs no section. The section names the condition,
+not the message:
 
 ```python
-def process_batch(
-    items: list[Item],
-    max_workers: int = 4,
-    on_progress: Callable[[int, int], None] | None = None,
-) -> BatchResult:
-    """Process items concurrently using a worker pool.
-
-    Distributes items across the configured number of workers.
-    Progress can be monitored via the optional callback.
-
-    Args:
-        items: The items to process. Must not be empty.
-        max_workers: Maximum concurrent workers. Defaults to 4.
-        on_progress: Optional callback receiving (completed, total) counts.
-
-    Returns:
-        BatchResult containing succeeded items and any failures with
-        their associated exceptions.
+def _dimensions(image: bytes) -> tuple[int, int]:
+    """(width, height) of a PNG or JPEG.
 
     Raises:
-        ValueError: If items is empty.
-        ProcessingError: If the batch cannot be processed.
-
-    Example:
-        >>> result = process_batch(items, max_workers=8)
-        >>> print(f"Processed {len(result.succeeded)} items")
+        UploadError: The image is neither, or its size cannot be found.
     """
-    ...
 ```
 
-### 5.3 Class Docstring
+### 5.1 Module Docstrings — Say What the Module Does *Not* Know
+
+Every module gets a docstring, and the useful ones do something a function
+docstring never has to: they draw the module's boundary by naming what is
+deliberately outside it.
 
 ```python
-class UserService:
-    """Service for managing user lifecycle operations.
+"""HTTP client for one wiki site.
 
-    Provides methods for creating, retrieving, updating, and
-    deleting users with proper validation and error handling.
-
-    Attributes:
-        repository: The data access layer for user persistence.
-        logger: Logger instance for operation tracking.
-
-    Example:
-        >>> service = UserService(repository, logger)
-        >>> user = service.create_user(CreateUserInput(...))
-    """
-
-    def __init__(self, repository: UserRepository, logger: Logger) -> None:
-        """Initialize the user service.
-
-        Args:
-            repository: Data access layer for users.
-            logger: Logger for tracking operations.
-        """
-        self.repository = repository
-        self.logger = logger
+Read-only: list a page's children, fetch a page with its attachments, and turn
+an attachment download into the signed media URL it redirects to. Knows auth,
+pagination and error envelopes; knows nothing about what the pages say.
+"""
 ```
 
-## 6. Formatting & Readability
+That last clause is the load-bearing one. "Knows nothing about what the pages
+say" is a commitment: the next person tempted to parse a heading in this file
+has been told, at the top of the file, that it belongs elsewhere. A docstring
+listing only what the module does cannot stop that.
 
-### 6.1 Line Length
+Write the negative half wherever a module sits in a layer:
 
-Target **100 characters**. Break long lines with readability in mind.
+- A transport client — "knows nothing about what it is fetching."
+- A parser — "the only module here that knows the page layout."
+- Shared domain logic — "only the shape a record takes is left to the backend."
 
-> **Note:** PEP 8 default is 79 characters and Black/Ruff default is 88.
-> We use 100 as a project convention — it's a practical choice for modern
-> wide displays while still preventing excessively long lines.
+Layering that lives solely in a directory tree is a convention people drift out
+of. Layering restated at the top of each file is one a reader is reminded of
+every time they open it.
 
-### 6.2 Function Signatures
+## 6. Comments
 
-```python
-# One argument per line when signature exceeds line length
-def create_user(
-    email: str,
-    name: str,
-    role: UserRole = UserRole.MEMBER,
-    notify: bool = True,
-) -> User:
-    ...
-```
-
-### 6.3 Method Chaining
-
-```python
-# Wrap chains with parentheses for clarity
-result = (
-    db.query(User)
-    .filter(User.active == True)
-    .order_by(User.created_at.desc())
-    .limit(10)
-    .all()
-)
-```
-
-### 6.4 Long Strings
-
-```python
-# Use implicit string concatenation inside parentheses
-error_message = (
-    f"Failed to process user {user_id}: "
-    f"received status {response.status_code} "
-    f"with body {response.text[:100]}"
-)
-```
-
-### 6.5 Comprehensions
-
-```python
-# Simple — single line
-names = [user.name for user in users if user.active]
-
-# Complex — multi-line for readability
-results = [
-    transform(item)
-    for item in source_data
-    if item.is_valid()
-    and item.category in allowed_categories
-]
-```
-
-## 7. Comments
-
-### 7.1 When to Comment
+### 6.1 When to Comment
 
 Google's Python Style Guide fixes who you are writing for:
 
@@ -375,42 +270,30 @@ Google's Python Style Guide fixes who you are writing for:
 That reader does not need the language explained. They need the intent. Three
 rules follow:
 
-- **Explain why, not what.** Google: "never describe the code." A comment that
-  restates the line above it is noise.
-- **Comment the tricky parts.** Google: "If you're going to have to explain it
-  at the next code review, you should comment it now." This is a test of what
-  you have actually had to explain — not a guess about what a reader might
-  already know. If you caught yourself explaining it in review, in chat, or to
-  yourself while writing it, that is the signal.
+- **Explain why, not what.** A comment that restates the line above it is
+  noise.
+- **Comment the tricky parts.** If you are going to have to explain it at the
+  next code review, comment it now. This is a test of what you have actually
+  had to explain — not a guess about what a reader might already know. If you
+  caught yourself explaining it in review, in chat, or to yourself while
+  writing it, that is the signal.
 - Add `TODO`, `FIXME`, `HACK` markers with context.
 
 There is **no line limit**. Write the shortest comment that still passes the
-code-review test; Google's own example runs to four lines. Length is never the
-problem — a comment that answers a question nobody asks is noise at one line,
-and a comment that saves a reader ten minutes earns its five.
+code-review test. Length is never the problem — a comment that answers a
+question nobody asks is noise at one line, and a comment that saves a reader
+ten minutes earns its five.
 
 Design rationale still belongs in a spec document, not in a comment. The test
 separates them cleanly: a reviewer asks "why is this line like this?", never
 "what was the product reasoning behind this feature?"
 
 Write every comment and docstring in **fluent English**, including domain terms
-(世界觀說明 → worldview setting, 圖像關鍵字 → image keywords). Rewrite the whole
-sentence rather than substituting word by word. Non-English text belongs only in
-LLM prompt bodies and UI strings, where the wording itself is the product.
+that exist in another language in the product. Translate the idea by rewriting
+the sentence, not word by word. Non-English text belongs only in LLM prompt
+bodies and user-facing strings, where the wording itself is the product.
 
-```python
-# Good — explains why
-# Retry with exponential backoff because the upstream API
-# rate-limits to 100 req/min and returns 429 on overflow.
-for attempt in range(MAX_RETRY_ATTEMPTS):
-    ...
-
-# Bad — restates the code
-# Increment counter by 1
-counter += 1
-```
-
-### 7.2 Inline Comments
+### 6.2 Inline Comments
 
 Use sparingly, separated by at least **two spaces** from code.
 
@@ -418,7 +301,7 @@ Use sparingly, separated by at least **two spaces** from code.
 timeout = 30  # Seconds; upstream SLA guarantees < 10s response
 ```
 
-### 7.3 Section Headers
+### 6.3 Section Headers
 
 For longer scripts or example files, a single-line comment is sufficient to
 separate logical sections. Follow the **Google style** — keep it minimal:
@@ -439,7 +322,7 @@ def main() -> None:
     ...
 ```
 
-**Guidelines:**
+A section header follows four rules:
 
 - Use a single `# Section Name` line — no box decorations (`---`, `===`, `###`).
 - The header is a **label** — place it directly above the code it describes,
@@ -447,113 +330,192 @@ def main() -> None:
 - Two blank lines go **before** the section header (PEP 8 top-level separation).
 - Prefer splitting into separate modules over adding many section headers.
 
-## 8. Error Handling
+### 6.4 Step Comments Inside a Function
 
-### 8.1 Catch Specific Exceptions
-
-Never use bare `except` or `except Exception`. Always catch the most specific
-exception type possible.
-
-```python
-# Good — specific exception
-try:
-    user = repository.get(user_id)
-except UserNotFoundError:
-    logger.warning("User %s not found", user_id)
-    return None
-
-# Bad — catches everything, hides bugs
-try:
-    user = repository.get(user_id)
-except Exception:
-    return None
-```
-
-### 8.2 EAFP Over LBYL
-
-Prefer **EAFP** (Easier to Ask Forgiveness than Permission) — attempt the
-operation and handle the exception — over **LBYL** (Look Before You Leap).
+A function that does several things in sequence reads as a list of steps when
+the steps are visible. Separate each step with **one blank line** and head it
+with a **one-line comment** saying what the step achieves — and why, when that
+is not obvious:
 
 ```python
-# EAFP — Pythonic
-try:
-    value = data[key]
-except KeyError:
-    value = default
+def fetch(url: str, *, token: str) -> dict:
+    """Send one GET request and return the JSON body."""
+    request = Request(f"{url}?{urlencode({'access_token': token})}")
 
-# LBYL — less Pythonic
-if key in data:
-    value = data[key]
-else:
-    value = default
-```
-
-### 8.3 Custom Exceptions
-
-Define domain-specific exceptions to make error handling expressive and
-decoupled from implementation details.
-
-```python
-class ServiceError(Exception):
-    """Base exception for service layer errors."""
-
-
-class UserNotFoundError(ServiceError):
-    """Raised when a requested user does not exist."""
-
-    def __init__(self, user_id: str) -> None:
-        super().__init__(f"User not found: {user_id}")
-        self.user_id = user_id
-```
-
-### 8.4 Context Managers
-
-Use `with` statements for any resource that requires cleanup (files, database
-connections, locks, HTTP sessions).
-
-```python
-# Always use context managers for resource cleanup
-with open("config.yaml") as f:
-    config = yaml.safe_load(f)
-
-# Custom context manager with contextlib
-from contextlib import contextmanager
-
-
-@contextmanager
-def database_transaction(session: Session):
-    """Provide a transactional scope around a series of operations."""
+    # HTTPError must come before OSError: it is a subclass, and its body
+    # carries the vendor's error.
     try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
+        with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            raw = response.read()
+    except HTTPError as exc:
+        raw = exc.read()
+
+    # A body that is not an object is a failure too, not an empty result.
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise VendorError("Response is not a JSON object")
+    return data
 ```
 
-### 8.5 `try/except/else/finally`
+The rules that keep these from turning into noise:
 
-Use the full form when each clause has a distinct purpose.
+- **Only where there are steps.** A function under about ten lines, or one that
+  does a single thing, gets none. The docstring already says what it does.
+- **A step comment is a heading, not a narration.** "Retry a cut-off body; the
+  last error is the one reported" earns its line. "Loop over the attempts"
+  restates the `for` and does not — the rule in
+  [When to Comment](#61-when-to-comment) still applies.
+- **The comment sits directly above its step**, with no blank line between them,
+  as with a [section header](#63-section-headers). The blank line goes before
+  the comment, and is what makes the step boundary visible.
+- **An `except` whose order or reason is not obvious gets its comment** — a
+  subclass that must be caught first, an error type the library raises where
+  you would not expect it. That is the line a reviewer asks about.
+- **Too many steps is a signal.** When a function needs five or more headings,
+  the steps probably want to be functions of their own.
+
+## 7. Error Handling
+
+Exceptions, error types per integration boundary, credentials in messages and
+exception chaining are covered in
+[python-architecture.md](python-architecture.md#4-error-boundaries).
+
+## 8. Classes, Functions, and Data
+
+A module is already a namespace and a singleton, so anything a class does,
+module-level functions plus module-level state can also do. Python will not
+decide this for you — which makes it a design decision worth making
+deliberately rather than by habit.
+
+### 8.1 Class or Function?
+
+The question to ask is not "will there be two of these?" but:
+
+> **Is this a concept I can name, or a step in a procedure?**
+
+A class when it is a thing a reader can point at — it has a noun for a name, a
+set of state it carries around, and invariants that state must keep. A function
+when it is one step of a flow and keeps nothing afterwards.
 
 ```python
-try:
-    result = perform_operation()
-except OperationError as exc:
-    logger.error("Operation failed: %s", exc)
-    raise
-else:
-    # Runs only if no exception was raised
-    process_result(result)
-finally:
-    # Always runs — use for cleanup
-    cleanup()
+# A concept: the connection details are carried, not re-passed
+class WikiClient:
+    def __init__(self, base: str, email: str, token: str) -> None: ...
+    def page(self, page_id: str) -> Page: ...
+    def children(self, page_id: str) -> list[dict]: ...
+
+
+# A step: nothing survives the call
+def page_location(url: str) -> tuple[str, str]:
+    """(site base, page id) from a wiki page URL."""
 ```
 
-## 9. Data Classes
+Three things a class buys that the singleton argument misses:
 
-### 9.1 Standard `dataclass`
+- **It is one place to point at.** "How do we export to S3?" is answered
+  by opening one class and reading four method names. Spread across a module's
+  twenty functions, the same answer requires working out which are the public
+  entry points and which are internal steps — a distinction a class draws with
+  indentation.
+- **It fixes the shape of the next one.** Adding a second backend means
+  implementing the same methods, not inventing a new set of functions. That
+  shape is what makes a registry (`{name: Class}`) possible at all; a module of
+  loose functions offers a pile, not a template.
+- **The blast radius is visible.** Changing a method can only affect that class.
+  Changing a module-level function that shares module state with its neighbours
+  means reading the whole file before you can say it is safe.
 
-Use `dataclass` for simple internal data structures where input is trusted.
+**"There will only ever be one instance" is not an argument against a class.**
+It is the most common objection and it is the weakest: the reasons above are
+about reading and extending the code, not about instantiating it twice. A
+config object, a client for the one API a service talks to, a store backed by
+the one state file — all are classes, and none will ever have a second
+instance.
+
+The real guard against wrapping everything in classes is narrower:
+
+> **A class with one method and no state is a function wearing a costume.**
+
+If `__init__` stores nothing that a later call reads, write a function.
+
+**A helper that never touches `self` stays out of the class.** Reading image
+dimensions from bytes is not behaviour of a publishing client; it is a pure
+function that happens to be used by one. Leave it at module level with a
+leading underscore, where its independence is the point.
+
+### 8.2 Constants Belong to Their Owner
+
+Choose where a constant lives by its meaning, public interface, and inheritance
+requirements. Follow the repository's existing conventions; the number of
+classes currently using a value does not determine its location.
+
+- **Class-level defaults or extension points**: a class attribute is useful
+  when the value belongs to the class's interface or subclasses should be able
+  to override it. Use `ClassVar` to make that intent explicit to type checkers.
+- **Module implementation details or shared constants**: keep them at module
+  level, using a leading underscore for internal names. This is also valid when
+  only one class currently uses them.
+- **Per-instance configuration**: values that differ between clients, accounts,
+  or requests belong on the instance or in an explicit configuration object.
+
+For a class-level default:
+
+```python
+from typing import ClassVar
+
+
+class ApiClient:
+    """An API client with a default timeout subclasses may override."""
+
+    DEFAULT_TIMEOUT_SECONDS: ClassVar[int] = 30
+```
+
+`ClassVar` marks a class variable and `Final` a no-reassignment intent, but
+neither freezes a mutable value's contents, so prefer immutable values for
+shared constants. Build a dictionary that carries account- or request-specific
+data, such as headers, per instance.
+
+#### Group Module Constants by Purpose
+
+When a module has several constants, put the ones that serve one purpose
+together, separate the groups with a blank line, and give each group **one
+comment** saying why the values are what they are. A reader then learns the
+reason once per group instead of guessing it per line, and the values that must
+change together sit together:
+
+```python
+TIMEOUT_SECONDS = 60
+
+# A job usually finishes within seconds; 24 checks 5s apart allow about two minutes.
+POLL_ATTEMPTS = 24
+POLL_INTERVAL_SECONDS = 5
+
+# Creating a job makes the vendor download the input during the request, and
+# that download sometimes fails with a transient timeout.
+CREATE_ATTEMPTS = 3
+CREATE_RETRY_SECONDS = 10
+```
+
+A constant whose name already says everything, like `TIMEOUT_SECONDS` above,
+stands alone without a comment. When a group comment states the values' effect
+(`24 checks 5s apart allow about two minutes`), write the arithmetic out, so
+the comment visibly goes stale when a number changes.
+
+### 8.3 Data: `dataclass` or Pydantic
+
+Once a class is the answer, one split remains, and the line is **trust**, not
+complexity:
+
+| It is… | Use |
+| --- | --- |
+| Data this program built, with no behaviour | `@dataclass(frozen=True, slots=True)` |
+| Data that arrived from outside — a request body, a config file, an env var | `pydantic.BaseModel` |
+| Behaviour carrying state | a plain class |
+
+Pydantic validates at the moment data arrives and nowhere else. Past that
+boundary it is trusted, so everything downstream is a `dataclass` or a plain
+object — a model threaded through the whole program re-validates the same data
+on every hop and buys nothing for it.
 
 ```python
 from dataclasses import dataclass
@@ -563,135 +525,30 @@ from dataclasses import dataclass
 class Coordinate:
     """An immutable geographic coordinate.
 
-    Using frozen=True for immutability (thread-safe, hashable).
-    Using slots=True for lower memory footprint and faster access.
+    frozen=True makes it thread-safe and hashable; slots=True lowers the memory
+    footprint and speeds up attribute access.
     """
 
     latitude: float
     longitude: float
 ```
 
-### 9.2 Dataclass vs Pydantic
-
-| Use Case                         | Choice        |
-| -------------------------------- | ------------- |
-| Internal data, trusted input     | `dataclass`   |
-| External/untrusted data (APIs)   | `Pydantic`    |
-| Need runtime validation/coercion | `Pydantic`    |
-| Config files, env vars           | `Pydantic`    |
-| Simple value objects, DTOs       | `dataclass`   |
+Prefer `frozen=True` unless something genuinely mutates the instance, and
+`slots=True` unless the class needs `__dict__`.
 
 ```python
-# Pydantic — for API boundaries and validation
+# Pydantic — at the boundary, with the constraints in the field
 from pydantic import BaseModel, Field
 
 
 class CreateUserRequest(BaseModel):
-    """Request model for user creation endpoint."""
+    """Request model for the user creation endpoint."""
 
     email: str = Field(..., description="User email address")
     name: str = Field(..., min_length=1, max_length=100)
     age: int = Field(..., ge=0, le=150)
 ```
 
-## 10. Testing Conventions
-
-### 10.1 Framework & File Structure
-
-Use **pytest** as the default testing framework.
-
-```text
-tests/
-├── conftest.py          # Shared fixtures
-├── test_user_service.py # Tests for user service
-└── test_repository.py   # Tests for repository layer
-```
-
-**Naming rules:**
-
-- Test files: `test_<module>.py`
-- Test functions: `test_<behavior_being_tested>()`
-- Test classes (optional grouping): `TestClassName`
-
-### 10.2 Fixtures & Parametrize
-
-```python
-import pytest
-
-
-@pytest.fixture
-def sample_user() -> User:
-    """Create a sample user for testing."""
-    return User(id="123", name="Alice", email="alice@example.com")
-
-
-@pytest.mark.parametrize(
-    ("input_email", "expected_valid"),
-    [
-        ("user@example.com", True),
-        ("invalid-email", False),
-        ("", False),
-    ],
-)
-def test_email_validation(input_email: str, expected_valid: bool) -> None:
-    """Verify email validation accepts valid and rejects invalid formats."""
-    assert validate_email(input_email) == expected_valid
-```
-
-### 10.3 Assertion Style
-
-- Use plain `assert` statements — pytest introspection provides clear failure
-  messages.
-- Test one behavior per test function.
-- Use descriptive test names that read as specifications.
-
-## 11. Project File Standards
-
-### 11.1 README Structure
-
-Every project should include a `README.md` with at minimum:
-
-- Project description
-- Installation instructions
-- Quick start / usage example
-- Development setup
-- Configuration reference
-
-### 11.2 CHANGELOG Format
-
-Follow [Keep a Changelog](https://keepachangelog.com/) conventions:
-
-```markdown
-# Changelog
-
-## [Unreleased]
-
-### Added
-- New feature X
-
-### Changed
-- Modified behavior of Y
-
-### Fixed
-- Bug in Z
-```
-
-## 12. Best Practices Checklist
-
-1. **Use `ruff`** — single tool for linting, formatting, and docstring enforcement.
-2. **Enable strict type checking** — `mypy --strict` or `pyright` strict mode.
-3. **100-character lines** — project convention for wide displays.
-4. **Descriptive names** — clarity over brevity, always.
-5. **Absolute imports** — more maintainable than relative imports.
-6. **Google-style docstrings** — consistent and readable.
-7. **Document all public APIs** — every public function, class, and method.
-8. **Type-annotate everything** — leverage `X | None` syntax (3.10+).
-9. **Comments explain *why*** — not *what* the code does.
-10. **Catch specific exceptions** — never use bare `except`.
-11. **Use context managers** — `with` for any resource requiring cleanup.
-12. **Prefer `dataclass`** — with `slots=True` and `frozen=True` where appropriate.
-13. **Use Pydantic at boundaries** — validate untrusted / external data.
-14. **Write tests with pytest** — descriptive names, focused assertions.
-15. **Automate in CI** — run `ruff` and type checker on every commit.
-16. **Target Python 3.10+** — for new projects, prefer 3.12+ for modern features.
-17. **Trailing commas** — use in multi-line structures for cleaner diffs.
+For a file a human edits, apply the strict model settings in
+[python-architecture.md](python-architecture.md#5-configuration-and-secrets),
+which also says what belongs in such a file in the first place.
