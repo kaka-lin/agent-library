@@ -19,13 +19,14 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 
 先問自己：要做什麼、做到什麼程度，還有沒有只有使用者能決定的事？
 
-- **都清楚**：直接宣告等級。
+- **都清楚**：直接宣告等級。「清楚」指使用者已講明改什麼、改在哪，沒有要替使用者選的地方；措辭、位置、做法只要有一項得自己決定，就是沒講清楚。
 - **有幾個決定沒講清楚，心裡大致有方向**：用 `grilling` 一輪問完目前能問的決定，每題附建議答案，問到沒有疑問再宣告等級。它只問不寫文件，適合 S、M。
 - **只有模糊想法，或要做新功能、新模組**：這是 L，用 `brainstorming` 陪使用者把想法談成設計文件。不要先跑 `grilling` 再跑 `brainstorming`，同一件事問兩次。
 
 能從程式碼、文件或指令查到的事自己查，不拿去問使用者。
 
 - **使用者用問句時先回答，不動手**：「為什麼」「是不是」「要不要」這類問句，先回答並附建議，等使用者確認才改。排版、命名、順序這類有慣例可循的問題，先查主流做法再回答。
+- **使用者表達偏好或不滿時，也先提出改法並等確認**：「我希望」「不希望」這類話是需求，不是動手的指令。先提出要改哪裡、怎麼寫，有替代方案一併列出，等使用者說改才改。
 
 ### 宣告等級
 
@@ -47,7 +48,7 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 
 - **規劃**：不做，直接改。
 - **測試**：只跑涵蓋被改處的既有測試、lint、build。不補新測試。
-- **審查**：不做。
+- **審查**：不做；使用者要求時照做。
 
 ### M —— 中
 
@@ -75,7 +76,9 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 
 - **下結論前先查證事實**：版本、路徑、設定、工具現況都要用指令或官方文件確認。查不到就說查不到，不拿推測當結論。
 - **完成前拿出驗證證據**：測試輸出、指令結果。不說「應該好了」。
-- **bug 一律先找根因再修**，不只修表面症狀。
+- **bug 一律先找根因再修**，不只修表面症狀。找到根因先報告根因和建議修法，等使用者確認才修。
+- **會改檔案的審查、QA 只出意見**：列完問題和建議修法就停，和使用者討論完、使用者說要改哪些才動手。gstack `review` 的 Fix-First 照此調整：AUTO-FIX 一律當 ASK，不自動修。
+- **commit 等使用者最後確認**：做完先停，列出待 commit 的改動和 commit message 草稿，使用者確認 message 後才 commit。skill 流程裡的 commit 步驟（`brainstorming` 寫完設計文件、`writing-plans` 計畫裡每一步的 commit）一律跳過。commit message 和 PR 描述都不加 `Co-Authored-By` 或其他 AI 署名。
 - **對外動作只在使用者明確要求時做**：push、開 PR、發版、部署。
 - **結尾一行列出實際跑了什麼**，讓等級判定事後可以檢查：
 
@@ -94,21 +97,24 @@ superpowers、gstack、ponytail 有重疊的功能（例如規劃、審查、提
 | 執行計畫 | superpowers `writing-plans` | L |
 | 先寫測試 | superpowers `test-driven-development` | L |
 | 找根因 | superpowers `systematic-debugging` | 遇到 bug 時 |
-| 程式碼審查 | ponytail `ponytail-review` | M |
+| 程式碼審查 | ponytail `ponytail-review` | M；S 只在使用者要求時 |
 | 程式碼審查 | gstack `review` | L |
 | 讀網頁、查文件 | 內建 WebFetch、WebSearch | 全部 |
 | 操作網頁、截圖 | `agent-browser` CLI | 全部，需要點擊、登入或看畫面時 |
-| 網頁 QA | gstack `qa` | M、L 動到網頁介面時 |
+| 網頁 QA | gstack `qa-only` | M、L 動到網頁介面時 |
 | 資安審查 | gstack `cso` | L 涉及資安時 |
 | 發版、部署 | gstack `ship`、`land-and-deploy` | 只在使用者要求時 |
+
+使用者單獨要求審查（「review 這段」「review PR」）時，依被審查的改動判定等級，再選上表的 skill。
 
 下列 skill 和上表功能重疊，不主動用，使用者指名時才用：
 
 - 規劃類：gstack `spec`、`office-hours`、`autoplan`、`plan-*-review`
 - 除錯類：gstack `investigate`
 - 審查類：superpowers `requesting-code-review`、內建 `/code-review`
+- QA 類：gstack `qa`（會自己修 bug 並 commit）
 - 驗證類：superpowers `verification-before-completion`（「不分等級的規則」已要求完成前拿出驗證證據）
-- 瀏覽器類：gstack `browse`（`qa` 內部自己會用）、`mcp__claude-in-chrome__*`
+- 瀏覽器類：gstack `browse`（`qa-only` 內部自己會用）、`mcp__claude-in-chrome__*`
 
 ## 瀏覽器
 
