@@ -2,83 +2,60 @@
 
 ## 📌 什麼是 Rules？
 
-Rules 是手動定義的限制條件（manually defined constraints），用於引導 Agent 遵循特定於你個人使用情境、技術棧與程式碼風格的行為準則。
+Rules 是手動定義的限制條件，引導 Agent 遵循你的使用情境、技術棧與程式碼風格。每條 rule 是一個 Markdown 檔案。
 
-Rule 本身是一個 Markdown 檔案，你可以在其中輸入限制條件來引導 Agent 進行任務。
-> ⚠️ 每個 Rules 檔案的字數限制為 **12,000 字元**。
+和 skill 的差別在載入時機：入口檔每輪都載入，模組化規則依各工具的設定在每輪或符合條件時載入；skill 則是 Agent 判斷任務相關才讀。
 
-## 📂 檔案位置與層級
+## 📂 檔案位置
 
-根據你使用的工具（如 Antigravity, Claude Code 等），Rules 主要分為 Global (全域) 與 Workspace (工作區) 兩個層級。
+各 Agent 讀哪些入口檔和規則目錄，見[總表](./index.md#各-agent-讀哪些檔案)。
 
-| 工具 | Workspace (工作區) | Global (全域) |
-| ---- | ----------------- | ------------------ |
-| **Antigravity** | `.agent/rules/` | `~/.gemini/GEMINI.md`<br>`~/.gemini/antigravity/rules/` |
-| **Claude Code** | `CLAUDE.md` | `~/.claude/CLAUDE.md` |
-| **Cursor** | `.cursor/rules/*.mdc` | Cursor Settings |
-| **Roo Code** | `RULES.md` | `~/.roo/` |
+規則分兩種：
 
-## 📝 Rules 檔案格式區分
+- **入口檔**：`CLAUDE.md`、`AGENTS.md`、`GEMINI.md`。純 Markdown，每輪都整份載入。專案內的入口檔是從 repo 根目錄到工作目錄的每一層，和全域的合併使用。
+- **模組化規則**：`rules/` 目錄裡的個別檔案。Claude Code 和 Antigravity 支援，但載入方式不同（見下方）；Codex 沒有這種機制，只能在 `AGENTS.md` 裡寫明何時去讀哪個檔案。
 
-雖然 Rules 核心都是 Markdown 檔案，但不同工具與層級在**檔案格式**上有不同的要求或擴充能力。
+`~/.codex/rules/` 裡的 `*.rules` 是 Codex 的指令權限設定，跟這裡講的 Markdown 規則無關。
 
-### 1. 通用規則：純 Markdown (以 `GEMINI.md` / `CLAUDE.md` 為例)
+## 📝 Claude Code 的模組化規則
 
-這些單一的全域/工作區入口檔案，**不需要任何 YAML Frontmatter**。這類檔案就是單純的文字檔，你只要直接條列開發規範與限制即可，一開啟 Agent 即會載入並當作前置條件（Always On）。
+`~/.claude/rules/*.md` 與 `.claude/rules/*.md` 的 frontmatter 只認 `paths`，其他欄位一律忽略：
 
-**撰寫範例：**
-```markdown
-# 專案開發規範
+- **沒有 `paths`**：每次開對話都整份載入，不管任務是否相關。
+- **有 `paths`**（例如 `paths: ["**/*.py"]`）：Claude 處理符合的檔案時才載入。
 
-1. 永遠使用 4 個空格進行縮排。
-2. 撰寫 Python 時嚴格遵守 PEP 8，方法需加上 type hints。
-3. 如果不確定答案，請直接告知，不要產生幻覺。
-```
+所以為 Antigravity 寫的 `trigger: model_decision` 對 Claude Code 沒有作用。全域的 `~/.claude/rules/` 可以是指向其他位置的 symlink，不需要額外核准。
 
-### 2. Antigravity 專屬規則 (以 `.agent/rules/*.md` 為例)
+## 📝 Antigravity 的模組化規則
 
-當你使用 Antigravity 並在 `.agent/rules/` 目錄下建立獨立的 Rule 檔案時，Antigravity 提供了一些額外的 **YAML Frontmatter (Option 選項)** 來讓你精細控制這條規則「何時該被啟動」。
-
-這時，你的 Markdown 檔案最上方會包含一組 `---` 包住的設定：
+`.agents/rules/*.md` 與 `~/.gemini/config/rules/*.md` 必須有 frontmatter，用 `trigger` 決定何時載入：
 
 ```yaml
 ---
-trigger: always_on      # 定義規則的啟動方式
-globs: "**/*.ts"        # 檔案路徑匹配模式 (當 trigger 為 glob 時適用)
-description: "簡短描述"   # 用於 Model Decision 模式的判斷依據
-name: "typescript_rules" # (可選) 規則的顯示名稱，Antigravity 不強制要求，但建議加上以利跨平台分享
----
-```
-
-#### ⚙️ 啟動模式 (`trigger`) 的選項
-
-你可以為單一 Rule 定義以下四種啟動行為：
-
-- **Manual (手動)** (`manual`)：透過在 Agent 的輸入框中使用 `@提及` (如 `@RuleName`) 來手動啟動該規則。
-- **Always On (永遠啟用)** (`always_on`)：此規則只要在專案中，永遠會被套用（類似 GEMINI.md 的行為）。
-- **Model Decision (模型決策)** (`model_decision`)：基於 `description` 所寫的自然語言描述，由模型自行判斷當下情境是否需要套用此規則。
-- **Glob (檔案路徑匹配)** (`glob`)：必須配合 `globs` 屬性。當 Agent 正在處理符合該 pattern (例如 `*.js`, `**/*.ts`) 的檔案時，該規則才會被啟動套用。
-
-**Antigravity Rule 完整撰寫範例：**
-```markdown
----
-name: react-guidelines
-description: Ensure all React components use functional components and hooks.
 trigger: glob
 globs: "**/*.tsx"
+description: React components must be functional and use hooks.
 ---
-
-# React Guidelines
-
-- Use functional components.
-- Do not use class components.
-- Prop types must be explicitly defined.
 ```
 
-## 🔗 特殊功能：@ 提及 (Mentions)
+| `trigger` | 載入時機 | 必要欄位 |
+| ---- | ---- | ---- |
+| `always_on` | 每輪整份載入 | — |
+| `model_decision` | 平常只注入路徑和描述，Agent 判斷需要時才讀全文 | `description` |
+| `glob` | 處理符合 `globs` 的檔案時載入 | `globs` |
+| `manual` | 在輸入框用 `@` 提到這條規則時才載入 | — |
 
-你可以在 Rules 檔案中使用 `@filename` 的語法來引用其他的檔案作為上下文。
+官方文件寫明的限制：
 
-- **相對路徑**：如果 `filename` 是相對路徑，它會相對於該 Rules 檔案所在的位置進行解析。
-- **絕對路徑**：如果 `filename` 是絕對路徑，它會被優先當作真正的絕對路徑解析；否則會相對於 repository 的根目錄來解析。
-  - *範例*：`@/path/to/file.md` 會先嘗試解析為系統上的 `/path/to/file.md`，如果該檔案不存在，則會當作 `workspace/path/to/file.md` 解析。
+- **沒有 frontmatter、或 `trigger` 值寫錯的檔案會被直接丟掉**，不報錯。值要用底線，例如 `always_on`，不是 `alwaysOn`。
+- **單一規則檔超過 24,000 bytes 會被截斷**。
+- **所有全域與 `always_on` 規則合計上限 20,000 tokens**，超過時最大的檔案會降級成只剩路徑和描述。
+- **只掃 `rules/` 的第一層**，子資料夾裡的檔案要另外在 `.agents/rules.json` 登記。
+
+規則檔可以用 `@[label](path)` 引用其他檔案，引用的內容會展開並計入 24,000 bytes（`agy` 1.3.4 實測，全域規則檔、相對路徑）。只寫 `@filename` 不會展開。
+
+## 📚 參考來源
+
+- [Claude Code：Memory 與 rules](https://code.claude.com/docs/en/memory)
+- [Codex：AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+- [Antigravity：Rules](https://antigravity.google/docs/rules)

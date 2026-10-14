@@ -1,72 +1,47 @@
 # AI Metadata 文件說明
 
 > [!NOTE]
-> 本文件最後更新日期：2026-02-25
-> 各工具功能可能隨版本更新而有所變動，請以官方文件為準。
+> 本文件最後更新日期：2026-10-14。涵蓋本 repo 部署的三個 Agent：Claude Code、Codex、Antigravity。各工具功能會隨版本變動，請以官方文件為準。
 
-本系列文件整理並說明 **AGENTS.md / SKILL.md / WORKFLOW.md / RULES.md** 的用途、結構、格式、差異與在各 AI 工具中的使用方式。
+## 三種文件
 
-## 各種 AI Metadata 文件說明與比較
+| 文件 | 扮演角色 | 載入時機 | 說明 |
+| ---- | ---- | ---- | ---- |
+| [AGENTS.md](./agents.md) | 專案說明書 | 每輪 | 告訴 Agent：這是什麼專案、怎麼建置測試、有什麼慣例 |
+| [Rules](./rules.md) | 共同規範 | 每輪，或符合條件時 | 程式碼風格、限制條件 |
+| [SKILL.md](./skill.md) | 能力或流程 | Agent 判斷任務相關時 | 一項特定能力，或一段照順序執行的流程 |
 
-| 文件 | 扮演角色 | 類比 | 核心功能 |
-| ---- | -------- | ---- | -------- |
-| [AGENTS.md](./agents.md) | 專案全域入口 | 專案的 AI 版 README | 告訴 AI：這是什麼專案、該怎麼工作 |
-| [SKILL.md](./skill.md) | 單一功能模組說明 | API 說明書 | 描述單一功能與 I/O |
-| [WORKFLOW.md](./workflow.md) | 自動化流程 | Pipeline YAML | 定義多步驟任務（多 Skill 的 orchestration） |
-| [RULES.md](./rules.md) | 共同規範 | Coding Style Guide | 所有 AI 代理都需遵守的規範 |
+> 💡 **一句話記住**：AGENTS = 專案背景、Rules = 規範、SKILL = 能力與流程
 
-> 💡 **一句話記住**：AGENTS = 專案背景、SKILL = 能力、WORKFLOW = 流程、RULES = 規範
+## 各 Agent 讀哪些檔案
 
-## 各工具支援度比較
+| 工具 | 類型 | 專案內（repo 裡） | 全域（家目錄） |
+| ---- | ---- | ---- | ---- |
+| **Claude Code** | 入口檔 | `CLAUDE.md`；沒有時改讀 `AGENTS.md` | `~/.claude/CLAUDE.md` |
+| | 模組化規則 | `.claude/rules/` | `~/.claude/rules/` |
+| | Skills | `.claude/skills/` | `~/.claude/skills/` |
+| **Codex** | 入口檔 | `AGENTS.md` | `~/.codex/AGENTS.md` |
+| | 模組化規則 | — | — |
+| | Skills | `.agents/skills/` | `~/.agents/skills/` |
+| **Antigravity** | 入口檔 | `GEMINI.md`、`AGENTS.md` | `~/.gemini/GEMINI.md`、`~/.gemini/AGENTS.md` |
+| | 模組化規則 | `.agents/rules/` | `~/.gemini/config/rules/` |
+| | Skills | `.agents/skills/` | `~/.gemini/config/skills/` |
 
-### 支援的 Metadata 類型
+- **Codex 和 Antigravity 在專案內共用 `.agents/skills/`**：放一份，兩個都讀得到。
+- **Antigravity 的入口檔在 `~/.gemini/`，其他設定在 `~/.gemini/config/`**：兩層不同，不是寫錯。
+- **Claude Code 只在沒有 `CLAUDE.md` 時讀 `AGENTS.md`**：細節見 [AGENTS.md 說明](./agents.md)。
+- **入口檔是合併，不是覆蓋**：全域和專案內各層的入口檔都會載入，越具體的排在越後面。但衝突時的處理不同：Codex 明確以靠近工作目錄的為準；Claude Code 官方文件寫「可能任選其一」。所以不要讓兩層規則互相矛盾，不要指望後面的會蓋過前面的。
 
-| 工具 | AGENTS.md | SKILL.md | WORKFLOW.md | RULES.md |
-| ---- | :-------: | :------: | :---------: | :------: |
-| **VSCode + Copilot** | ✅ | ✅ | ✅ | ❌ |
-| **Cursor** | ✅ | ⚠️ 部分 | ⚠️ 部分 | ❌ |
-| **Claude Code** | ✅ | ✅ | ✅ | ❌ |
-| **Roo Code** | ✅ | ⚠️ 部分 | ⚠️ 部分 | ✅ |
-| **Antigravity** | ✅ | ✅ | ✅ | ✅ |
+## 推薦做法
 
-### 設定檔位置
+1. **每個專案放一份 `AGENTS.md`**：Codex 和 Antigravity 直接讀。Claude Code 要 v2.1.277 以上、且專案沒有 `CLAUDE.md` 才會讀；保險的做法是放一份只有 `@AGENTS.md` 一行的 `CLAUDE.md`，舊版也讀得到。
+2. **保持簡潔**：入口檔每輪都載入，寫的每一行都佔 context。長的規範放模組化規則或 skill，需要時才讀。
+3. **使用標準格式**：skill 寫 `name`、`description` frontmatter；Antigravity 的模組化規則必須有 `trigger`；Claude Code 的規則 frontmatter 只認 `paths`，其他欄位忽略；入口檔是純 Markdown，不寫 frontmatter。
+4. **納入版本控制**，專案架構改變時同步更新。
 
-| 工具 | Local（專案配置） | Global（個人配置） |
-| ---- | ----------------- | ------------------ |
-| **VSCode + Copilot** | `AGENTS.md`<br>`.github/copilot-instructions.md`<br>`.github/skills/`<br>`.github/agents/xxx.agent.md`<br>`.agents/skills/` | `~/.copilot/copilot-instructions.md`<br>`.copilot/skills/`<br>`.copilot/agents/xxx.agent.md`<br>`~/.agents/skills/` |
-| **Cursor** | `.cursor/rules/*.mdc` | **Cursor Settings** (Rules for AI UI)<br>`~/.cursorrules` |
-| **Claude Code** | `CLAUDE.md` | `~/.claude/config.json`<br>`~/.claude/CLAUDE.md` |
-| **Antigravity** | `.agent/rules/`<br>`.agent/workflows/`<br>`.agent/skills/` | `~/.gemini/GEMINI.md`<br>`~/.gemini/antigravity/rules/`<br>`~/.gemini/antigravity/global_workflows/`<br>`~/.gemini/antigravity/skills/` |
+## 避免的事
 
-### 解析優先級
-
-當專案中同時存在多個 metadata 檔案時，各工具的處理方式：
-
-| 優先級 | 說明 |
-| ------ | ---- |
-| **1. 工具專屬檔案優先** | 各工具會優先讀取自己的專屬設定檔（如 Cursor 讀 `.cursorrules`，Claude Code 讀 `CLAUDE.md`） |
-| **2. Local 優先於 Global** | 專案內的設定會覆蓋個人全域設定 |
-| **3. AGENTS.md 作為補充** | 當專屬檔案不存在時，多數工具會 fallback 讀取 `AGENTS.md` |
-
-> [!TIP]
-> **建議策略**：維護一份 `AGENTS.md` 作為通用基礎，再針對常用工具補充專屬設定檔。這樣可以確保任何 AI 工具都能理解你的專案。
-
-### 推薦做法
-
-1. **從 AGENTS.md 開始** - 每個專案都應該有一個 AGENTS.md 作為 AI 的入口點
-2. **保持簡潔** - 避免過長的描述，AI 更容易理解簡潔的指令
-3. **使用標準格式** - Skills 和 Workflows 需遵循 YAML frontmatter 格式（AGENTS.md 和 GEMINI.md 則為純 Markdown，不需 frontmatter）
-4. **定期更新** - 當專案架構改變時，同步更新 metadata 檔案
-5. **版本控制** - 將所有 metadata 檔案納入版本控制
-
-### 避免的事
-
-1. **不要過度複雜化** - 不需要定義每個小功能為 Skill，過度拆分會讓 AI decision tree 變亂。
-2. **不要重複定義** - 避免在多個檔案中重複相同的規則
-
-    ```text
-    如：RULES.md 只寫規範，AGENTS 別再放一次。
-    ```
-
-3. **不要包含敏感資訊** - API keys、密碼等不應出現在 metadata 中
-4. **不要假設 AI 知道一切** - 明確寫出你的期望和限制，該說明的請清楚寫在 AGENTS.md。
+1. **不要每個小功能都做成 skill**：skill 太多，Agent 反而選不準。
+2. **不要重複定義**：同一條規範只寫在一個地方，例如規範放 rules，`AGENTS.md` 就不要再寫一次。
+3. **不要放敏感資訊**：API key、密碼不能出現在這些檔案裡。
+4. **不要假設 Agent 知道一切**：期望和限制要明確寫出來。

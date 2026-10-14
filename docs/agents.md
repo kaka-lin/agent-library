@@ -2,28 +2,26 @@
 
 ## 📌 用途
 
-AGENTS.md 是整個專案的 **AI 專案說明書（AI-oriented README）**。
-提供給 AI coding assistants（如 Cursor、Claude Code、VSCode Copilot、Roo Code、Antigravity）理解：
+AGENTS.md 是整個專案的 **AI 專案說明書（AI-oriented README）**，讓 Agent 在你的 repo 裡「不迷路」：
 
 - 專案架構
-- 全域規範
-- 使用到哪些技能
-- 使用到哪些流程
+- 建置、測試、lint 指令
+- 程式碼風格與慣例
+- 提交與 PR 規範
 
-它讓 AI 在你的 repo 裡「不迷路」。
-
-> [!NOTE]
-> AGENTS.md 通常放在專案根目錄，大多數工具不支援全域 AGENTS.md（Antigravity 除外）。
+| 工具 | 讀法 |
+| ---- | ---- |
+| **Codex** | 專案內從 repo 根目錄到工作目錄的每一層；全域 `~/.codex/AGENTS.md`（`AGENTS.override.md` 優先） |
+| **Antigravity** | 專案內各層；全域 `~/.gemini/AGENTS.md`，和 `GEMINI.md` 同等 |
+| **Claude Code** | v2.1.277 起，工作目錄和上層都沒有 `CLAUDE.md` 時才讀；有 `CLAUDE.md` 時在裡面用 `@AGENTS.md` 引用。不讀 `AGENTS.override.md` |
 
 ## AGENTS.md 規範
 
-根據 [agents.md](https://agents.md/) 的官方規範，這項標準的核心精神是：「讓機器讀的 README」。
+[agents.md](https://agents.md/) 的核心精神是「讓機器讀的 README」：
 
-- **YAML Frontmatter**：可選，非強制要求
-- **標題寫法**：官方範例通常直接使用 Markdown 的一級標題（`#`）來定義專案名稱
-
-> [!IMPORTANT]
-> 官方標準：回歸「純 Markdown」，保持簡潔易讀。
+- **純 Markdown，不寫 frontmatter**：Antigravity 明確不支援 `AGENTS.md` 的 frontmatter，寫了也沒有用。
+- **一級標題寫專案名稱**，下面用二級標題分段。
+- **保持簡短**：每輪都整份載入。Codex 專案內各層的 `AGENTS.md` 合計上限 32 KiB（`project_doc_max_bytes`），超過的部分直接截斷，可能截在檔案中間；全域的 `~/.codex/AGENTS.md` 不計入。
 
 ### 範例 1：最簡版
 

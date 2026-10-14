@@ -1,78 +1,91 @@
 # 🤖 Agent Library
 
-一個專門收集 **Agent 資源** 的資源庫，包含 Skills、Workflows 和 Rules。
+一個專門收集 **Agent 資源** 的資源庫，包含 Skills 和 Rules，部署給 Claude Code、Codex 與 Antigravity 共用。本 repo 是**單一真源**：部署出去的都是 symlink，改這裡就等於改到三個 Agent。
+
+## 🚀 快速開始
+
+需求：macOS 或 Linux、`bash`。
+
+```bash
+./deploy.sh
+```
+
+完成後：
+
+- **開一個新對話**：三個 Agent 都只在開對話時載入規則。
+- **有些 skill 需要憑證**：例如 `publish-md-to-confluence`，要在它的資料夾裡把 `.env.example` 複製成 `.env` 再填值，見各 skill 的 `SKILL.md`。
+
+之後要更新什麼、何時要重跑，見[日常維護](#-日常維護)。
 
 ## 📁 目錄結構
 
-```text
-agent-library/
-├── docs/            # AI Metadata 文件說明
-├── rules/           # 編碼風格與 Agent 規則
-├── skills/          # 情境觸發的能力模組
-└── workflows/       # 多步驟流程編排
+| 目錄 | 內容 |
+| ---- | ---- |
+| `docs/` | AGENTS.md、Rules、SKILL.md 在三個 Agent 裡的用法說明 |
+| `rules/` | 全域入口 `global-rules.md`，以及需要時才讀的規則，見 [rules/README.md](rules/README.md) |
+| `skills/` | 每個子資料夾一個 skill，分準則型與流程型；從上游複製的放在 `skills/third-party/`。見 [skills/README.md](skills/README.md) |
+| `deploy.sh` | 把 rules 和 skills 以 symlink 部署到三個 Agent |
+
+## 🔗 部署方式
+
+### 部署位置
+
+| 類型 | Claude Code | Codex | Antigravity（IDE、app、`agy` CLI） |
+| ---- | ---- | ---- | ---- |
+| 全域入口（`rules/global-rules.md`） | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/GEMINI.md` |
+| 其他規則（`rules/*.md`，逐檔） | `~/.claude/rules/` | `~/.codex/rules/` | `~/.gemini/config/rules/` |
+| Skills（`skills/*`，逐資料夾） | `~/.claude/skills/` | `~/.agents/skills/` | `~/.gemini/config/skills/` |
+
+- **Skill 整個資料夾連過去**，而不是只連 `SKILL.md`：Codex 會略過本身是 symlink 的 `SKILL.md`，而且這樣才能和各 Agent 既有的 skills（gstack、plugins）並存在同一個目錄。
+- **Codex 的 skills 只放 `~/.agents/skills/`**：這是官方的個人 skills 位置。Codex 仍會掃描舊的 `~/.codex/skills/`，兩邊都放同一個 skill 會在清單裡出現兩次，所以部署不寫那裡。
+- **Codex 不會自動載入 `~/.codex/rules/` 的規則**：它只讀全域入口 `~/.codex/AGENTS.md`，是入口裡的指示讓它在需要時去讀那裡的 `.md`。
+- **Antigravity 的入口和其他設定不在同一層**：全域入口是 `~/.gemini/GEMINI.md`，其餘規則和 skills 在 `~/.gemini/config/`。IDE、app 和 `agy` CLI 都讀這兩處。
+- **Antigravity 的 skills 不放 `~/.gemini/antigravity-cli/skills/`**：官網把它列為 CLI 的全域 skills 位置，但 `agy` 1.3.4 實測不讀它，只讀 `~/.gemini/config/skills/`。
+- **只動本 repo 擁有的名稱**：同名的既有檔案或資料夾會先搬到 `~/.agent-library-backups/<時間>/`，保留原本在家目錄下的路徑，不刪除，也不留在 skills 目錄裡被當成 skill 掃描。
+
+### 不屬於本 repo、不要刪的目錄
+
+部署不會寫入這些目錄，但裡面放的是別的工具的東西，刪掉會讓它們失效：
+
+| 目錄 | 裡面是什麼 |
+| ---- | ---- |
+| `~/.codex/skills/` | Codex 內建的 `.system/`，以及 gstack 安裝給 Codex 的 `gstack-*` |
+| `~/.gemini/antigravity-cli/` | `agy` CLI 的對話、狀態、權限設定 `settings.json`；`skills/` 是 gstack 安裝給 Antigravity 的本體，`~/.gemini/config/skills/` 裡的 `gstack-*` 都連到這裡 |
+| `~/.gemini/antigravity-ide/` | IDE 的對話、狀態，以及內建 skills（`builtin/`） |
+| `~/.gemini/antigravity/` | 2.0 app 的對話與狀態 |
+
+## 🔄 日常維護
+
+- **改 skill 內容**：存檔即生效；Claude Code 會在對話中即時讀到新版。
+- **改 rules 或全域入口**：檔案立即更新，但要開新對話才會載入。
+- **新增 rule 或 skill**：重跑 `./deploy.sh`。重跑沒有變動時只會印出摘要。
+- **`gstack upgrade` 之後**：gstack 只更新 `~/.gemini/antigravity-cli/skills/`，不會在 `~/.gemini/config/skills/` 補連結。多出新的 `gstack-*` 時要手動補 symlink，否則 Antigravity 看不到。
+
+## 🧪 修改 `deploy.sh` 之後
+
+平常部署不需要這一節。改了 `deploy.sh` 本身時，先檢查語法，再部署到一個臨時目錄試跑；`AGENT_LIBRARY_HOME` 會被當成家目錄，你真正的設定不會被動到：
+
+```bash
+bash -n deploy.sh
+AGENT_LIBRARY_HOME="$(mktemp -d)" ./deploy.sh
 ```
 
-| 目錄 | 檔案 | 說明 |
-| ---- | ---- | ---- |
-| `docs/` | `*.md` | 各種 AI Metadata 文件說明與教學（如 `AGENTS.md`, `SKILL.md` 等） |
-| `rules/` | `*.md` | 編碼風格、全域規則（各 Agent 共用或專用） |
-| `skills/` | `SKILL.md` | 情境觸發的能力模組（跨平台 Agent Skills 標準） |
-| `workflows/` | `*.md` | 多步驟流程編排（定義一系列順序執行的任務） |
+確認沒問題再正式跑 `./deploy.sh`，然後確認 Codex 每個 skill 只出現一次：
 
-## 🚀 部署與同步（`./deploy.sh`）
+```bash
+codex debug prompt-input "hi" | grep -o '[a-z-]*/SKILL.md' | sort | uniq -d
+```
 
-本 repo 是**單一真源**。改完這裡的內容，跑 `./deploy.sh` 推到各 runtime。兩類資產用**不同機制**，因為物理形狀不同：
-
-| 資產 | 形狀 | 機制 | 為什麼 |
-| ---- | ---- | ---- | ---- |
-| `skills/` | 資料夾（`SKILL.md` + 附檔） | **rsync 複製** | 要與各 runtime 既有技能（如 gstack）**並存**；`--delete` 逐 skill 執行，只動本 repo 擁有的那幾個，碰不到別人的 |
-| `rules/` | 單檔 `.md` | **symlink** | 本 repo **100% 擁有**，直接連過去 → **零漂移**：改內容存檔即生效，免再跑 deploy |
-
-**日常心智模型：**
-
-- 改 rules **內容** → 存檔即生效（symlink 是活的）。
-- **新增** rules 檔、改 skills → 跑 `./deploy.sh`（新規則檔會被自動抓，不用改 `deploy.sh`）。
-
-**同步目標（skills 與 rules 對齊同一組 runtime）：**
-
-- `~/.claude/`
-- `~/.gemini/antigravity/`
-- `~/.gemini/antigravity-ide/`
-- `~/.gemini/antigravity-backup/`
-- `~/.gemini/config/`
-
-### `global-rules.md` 為何不自動同步
-
-`rules/global-rules.md`（各 runtime 共用的全域頭）與 `README.md` **不**進 runtime 的 `rules/` 夾，`deploy.sh` 也不碰它們。原因：各 runtime 的 `~/.claude/CLAUDE.md`、`~/.gemini/GEMINI.md` 是**超集**——除了 global-rules 這段共用核心，還各自帶了 memory 系統、gstack 技能清單等專屬內容。整檔覆蓋會刪掉那些，marker 注入又增加複雜度。
-
-**決定：`global-rules.md` 刻意採「手動整合」。** 改了 `global-rules.md` 後，自己把對應段落貼進各 `CLAUDE.md` / `GEMINI.md`，其餘專屬內容保持不動。
-
-## 💡 核心差異：Skill vs Workflow
-
-| 比較維度 | 🛠️ Agent Skills (技能) | ⚡ Workflows (操作工作流) |
-| :--- | :--- | :--- |
-| **本質** | 提供**領域知識**、指導原則、最佳實踐。 | 提供**固定順序**的執行步驟 (SOP)。 |
-| **Agent 的自由度** | **高**。Agent 學會這些原則後，會根據當下情境「靈活運用」來達成任務。 | **低**。Agent 被要求當一個無情的執行機器，必須「嚴格遵守」順序執行。 |
-| **觸發方式** | **隱性為主 (Implicit)**<br>Agent 根據任務情境自動判斷並載入；部分工具亦支援 `/skill-name` 手動觸發。 | **顯性 (Explicit)**<br>你主動下指令 (Slash commands)，Agent 開始照著步驟執行。 |
-| **適用場景** | 解決特定領域的**「How (該遵守什麼原則與風格)」** | 完成重複性高的**「What to do next (下一步做什麼操作)」** |
-
-### 具體情境範例
-
-- **情境 A：幫忙寫 Git Commit Message** 👉 **適合作為 Skill (`git-commit-helper`)**
-
-  你希望 Agent 具備「好 Commit 的專業知識」，自動分析並寫出符合規範的內容，而非呆板的照順序敲指令。
-
-- **情境 B：把做好的網站部署上去** 👉 **適合作為 Workflow (`/deploy-app`)**
-
-  這件事容不得 Agent 發揮創意，順序錯了系統就會壞掉（如先 build 再打包再登入再重啟），是一套固定的標準作業流程。
-
-- **情境 C：分析一個未知的 FastAPI 專案架構** 👉 **適合作為 Skill (`analyzing-fastapi-projects`)**
-
-  你希望 Agent 學會「大神的分析框架與重點」，然後根據專案實際情況靈活給出報告，而不是死板的輸出固定格式。
+本 repo 的 skill 都不該出現在輸出裡。`gstack-upgrade` 會出現，那是 gstack 自己在 `~/.codex/skills/` 裡放了兩份，跟本 repo 無關。
 
 ## 📚 Reference
 
-- [Use Agent Skills in VS Code](https://code.visualstudio.com/docs/copilot/customization/agent-skills#_agent-skills-vs-custom-instructions)
+- [Agent Skills 規格](https://agentskills.io/specification)
 - [Agent Skills Marketplace](https://skillsmp.com/)
+- [Claude Code Docs: Skills](https://code.claude.com/docs/en/skills)
+- [Claude Code Docs: Memory 與 rules](https://code.claude.com/docs/en/memory)
+- [Codex Docs: Skills](https://learn.chatgpt.com/docs/build-skills)
+- [Codex Docs: AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 - [Antigravity Docs: Skills](https://antigravity.google/docs/skills)
-- [Antigravity Docs: Rules & Workflows](https://antigravity.google/docs/rules-workflows)
+- [Antigravity Docs: Rules](https://antigravity.google/docs/rules)
+- [Antigravity Docs: Workflows to skills migration](https://antigravity.google/docs/migration/workflows-to-skills)

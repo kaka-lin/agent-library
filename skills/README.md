@@ -1,139 +1,70 @@
 # 🛠️ Agent Skills
 
-**Agent Skills** 是可重複使用的知識包（reusable packages of knowledge），用來擴充 AI Agent 的能力。
-這是一個跨多個 AI Agent（包含 GitHub Copilot, Antigravity 等）的開放標準（Open Standard）。
+本目錄的每個子資料夾是一個 skill，核心檔案為 `SKILL.md`；從上游複製的 skill 另外放在 `third-party/`。部署後 Claude Code、Codex、Antigravity 三個 Agent 共用。Skill 是什麼、怎麼寫，見 [docs/skill.md](../docs/skill.md)。
 
-每個 skill 都是一個獨立目錄，核心檔案為 `SKILL.md`，內容通常包含：
+## 自己寫的 Skills
 
-- **指示 (Instructions)**：教學如何處理特定類型的任務。
-- **最佳實踐與慣例 (Best practices and conventions)**：必須遵循的準則與流程。
-- **選用腳本與資源 (Optional scripts and resources)**：供 Agent 輔助使用的範例或額外檔案。
+依內容分兩類，差別見[下方](#兩類-skill準則型與流程型)：
 
-> [!NOTE]
-> ### 為什麼需要 Agent Skills？ (Key Benefits)
->
-> - **特化 Agent 能力 (Specialize)**：針對特定領域的任務打造專屬能力，不需每次重複給予 Context。
-> - **減少重複 (Reduce repetition)**：建立一次，就能自動在所有對話中重複使用。
-> - **組合能力 (Compose capabilities)**：組合多個 skills 來建立複雜的工作流。
-> - **高效載入 (Efficient loading)**：只有當領域任務相關時，才會將內容載入到 Context 中。
+| 類型 | Skill | 用途 |
+| ---- | ---- | ---- |
+| 準則型 | `analyzing-fastapi-projects` | 分析 FastAPI 專案架構的框架與重點 |
+| 準則型 | `git-commit-helper` | 依 staged 變更寫 Conventional Commits 訊息 |
+| 流程型 | `generate-paper-notes` | 讀論文並產出 `README.md` 與 `paper_notes.md` |
+| 流程型 | `generate-weekly-report` | 掃描 Git log 產出目標導向的週報 |
+| 流程型 | `i18n-restructure-md` | 把 Markdown 文件重組成 `en/`、`zh-TW/` 雙語結構 |
+| 流程型 | `memory-test` | Python 後端的記憶體洩漏測試流程 |
+| 流程型 | `publish-md-to-confluence` | 把 Markdown 發佈到 Confluence |
 
-> [!IMPORTANT]
-> 註：在 Antigravity 中，若是純粹的 **「我現在就要你跑這套固定指令/步驟」**，請考慮使用 Workflows（Slash commands）。Skills 則更偏向於在特定情境下擴充 Agent 的準則與專業。例如：
->
-> - git commit message -> Skills
-> - deploy to aws -> Workflows
+## 兩類 Skill：準則型與流程型
 
-### 目錄 (Table of Contents)
+格式和部署方式完全相同，差別在內容怎麼寫：
 
-- [1. VS Code Copilot 中的 Agent Skills](#1-vs-code-copilot-中的-agent-skills)
-- [2. Antigravity 中的 Agent Skills](#2-antigravity-中的-agent-skills)
-
-## 1. VS Code Copilot 中的 Agent Skills
-
-在 VS Code 中，Agent Skills 的核心概念是 **「自動根據對話情境配對對應的技能」**。除了 VS Code 外，這套標準也可跨平台運行在 GitHub Copilot CLI 與其他相容的 agent 生態系中。
-
-> [!IMPORTANT]
-> VS Code Agent Skills 的核心設計是**自動配對**，不需手動呼叫。
-> 只要用自然語言描述需求，Copilot 會根據 `SKILL.md` 的 `description` 自動判斷並載入對應 skill。較新版本亦支援透過 slash command 手動觸發。
-
-### Agent Skills vs Custom Instructions
-
-在 VS Code 中，這兩者雖然都是用來自訂 Copilot，但目的與作用範圍完全不同：
-
-| 特性 | Agent Skills | Custom Instructions (Rules) |
+| 比較維度 | 🛠️ 準則型 | ⚡ 流程型 |
 | :--- | :--- | :--- |
-| **目的** | 教導特化 (Specialized) 的能力與工作流 | 定義專案的 Coding standard（排版、命名等原則） |
-| **內容** | Instructions, scripts, examples, resources | 只有 Instructions |
-| **範圍** | 針對**特定任務** (Task-specific)，按需動態載入 | **永遠套用** (Always applied) |
-| **標準** | 開放標準跨平台 (agentskills.io) | VS Code 專屬 |
+| **本質** | 提供**領域知識**、指導原則、最佳實踐 | 提供**固定順序**的執行步驟（SOP） |
+| **Agent 的自由度** | **高**：依當下情境靈活運用 | **低**：照順序執行，不自由發揮 |
+| **典型觸發** | Agent 依任務情境自動載入 | 你[主動呼叫](#呼叫方式) |
+| **適用場景** | 「該遵守什麼原則與風格」 | 「下一步做什麼操作」 |
 
-**👉 何時該用 Agent Skills？**
+以前流程型會另外寫成 workflow，現在一律寫成 skill，原因見 [docs/skill.md](../docs/skill.md#流程型-skill取代-workflow)。
 
-- 建立跨 AI 工具可重複使用的能力。
-- 需要在指示之外，搭配腳本 (scripts)、範例 (examples) 或其他資源。
-- 定義特化的工作流程：如特定的測試、除錯或部署流程。
+### 範例
 
-**👉 何時該用 Custom Instructions (Rules)？**
+- **幫忙寫 Git Commit Message** 👉 **準則型（`git-commit-helper`）**
 
-- 定義專案特定的 Coding standards 或語言慣例。
-- 定義 Code review 或 Commit message 的通用準則。
-- 需要基於檔案類型 (Glob patterns) 自動套用規則時。
+  你希望 Agent 具備「好 commit 的專業知識」，自動分析並寫出符合規範的內容，而非照順序敲指令。
 
-### 1-1. 必要設定與儲存位置
+- **把做好的網站部署上去** 👉 **流程型（例如 `deploy-app`）**
 
-請確認 VS Code 設定已開啟（Preview 功能）：
+  這件事容不得 Agent 發揮創意，順序錯了系統就會壞掉（先 build、再打包、再登入、再重啟）。
 
-```ini
-chat.useAgentSkills = true
-```
+- **分析一個未知的 FastAPI 專案架構** 👉 **準則型（`analyzing-fastapi-projects`）**
 
-支援兩種類型的 skills 儲存位置：
+  你希望 Agent 學會分析框架與重點，再依專案實際情況給出報告，而不是輸出固定格式。
 
-- **Project Skills**: 適合團隊共用，跟著專案版控。
+## 呼叫方式
 
-  ```text
-  .github/skills/        # ✅ recommended
-  ```
+| 工具 | 自動載入 | 手動呼叫 |
+| ---- | ---- | ---- |
+| Claude Code | 依 `description` 判斷 | `/<名稱>` |
+| Codex | 依 `description` 判斷 | `$<名稱>`，或 `/skills` 選取 |
+| Antigravity | 依 `description` 判斷 | `/<名稱>` |
 
-- **Personal Skills**: 適合個人工作流。
+## 新增 Skill
 
-  ```text
-  ~/.copilot/skills/     # ✅ recommended
-  ```
+1. 建立 `skills/<名稱>/SKILL.md`，資料夾名稱和 frontmatter 的 `name` 必須相同。
+2. frontmatter 填 `name` 與 `description`；`description` 同時寫「做什麼」和「什麼時候用」。
+3. 腳本、參考文件放在同一個資料夾裡，從 `SKILL.md` 以相對路徑引用。需要憑證時放 `.env`（已被 gitignore），並附一份 `.env.example`。
+4. 重跑 `./deploy.sh`。
 
-### 1-2. 在 VS Code 實際使用範例
+從上游複製 skill 的步驟不同，見 [third-party/README.md](third-party/README.md#新增第三方-skill)。
 
-假設有以下 skill (`.github/skills/git-commit-helper/SKILL.md`)：
+## 從上游複製的 Skills
 
-```yaml
----
-name: git-commit-helper
-description: Generate clear, conventional Git commit messages by analyzing staged Git changes only.
----
-```
+放在 `third-party/`，部署後的名稱和自己寫的一樣是資料夾名稱。來源、同步版本和更新方式見 [third-party/README.md](third-party/README.md)。
 
-在 Copilot Chat 中直接輸入自然語言：
-> *"請幫我分析 staged 的修改並產生 commit message。"*
-
-Copilot 就會自動載入該 skill 執行任務。如果命中率不高，可以在 prompt 明確提及：
-> *"請參考 git-commit-helper 這個 agent skill，幫我產生 commit message。"*
-
-## 2. Antigravity 中的 Agent Skills
-
-在 Antigravity 中，對於 Skills 的官方核心定義為：
-**「當你開始對話時，Agent 會看到可用 skills 的清單（包含名稱與描述）。如果某個 skill 看起來與你的任務相關，Agent 就會讀取完整的指示並遵循其內容執行。」**
-
-功能上同樣作為特化任務的擴展，使用體驗是：**「開局自動載入技能清單，遇相關任務主動讀取並遵循。」**
-
-> [!NOTE]
-> 註：在 Antigravity 中，若是純粹的 **「我現在就要你跑這套固定指令/步驟」**，請考慮使用 Workflows（Slash commands）。Skills 則更偏向於在特定情境下擴充 Agent 的準則與專業。
-
-### 2-1. 運作機制
-
-1. **背景清單**：對話開始時，系統會自動將可用的 skills 名稱與描述傳給 Agent。
-2. **主動讀取**：當 Agent 評估任務時，若發現某 skill 有幫助，會主動調用工具去載入該 skill 完整的 `SKILL.md`（甚至是目錄內的 scripts 與 examples）。
-3. **依規執行**：Agent 在了解完整的知識包後，便會嚴格遵循裡頭的指示進行開發或回覆。
-
-### 2-2. 儲存位置與目錄架構
-
-Antigravity 主要推薦存放於個人全域目錄：
-
-```text
-~/.gemini/antigravity/skills/    # ✅ recommended
-  git-commit-helper/
-    SKILL.md
-    scripts/        # (可選) 輔助腳本
-    examples/       # (可選) 參考實作
-```
-
-### 2-3. 在 Antigravity 實際使用範例
-
-設置好 `git-commit-helper` 的 `SKILL.md`（需包含 YAML 的 `name` 與 `description`）後，如同 Copilot，**你通常不需要手動指定**：
-
-> *"請幫我分析暫存區的變更，並產生一個 commit message。"*
-
-Antigravity 收到任務後：
-
-1. 查閱開局任務背景中的技能清單，發現 `git-commit-helper` 相關。
-2. 主動讀取 `~/.gemini/antigravity/skills/git-commit-helper/SKILL.md` 獲取規則。
-3. 按照文件內定義的 Instructions 與 Conventions 完成任務。
+| Skill | 用途 |
+| ---- | ---- |
+| `grilling` | 一輪輪問清楚需求，每題附建議答案；`tooling-policy.md` 指定的「問清楚需求」工具 |
+| `grill-me` | `grilling` 的手動入口，只在你輸入 `/grill-me` 時執行 |

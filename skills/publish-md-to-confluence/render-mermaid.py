@@ -10,7 +10,7 @@ Usage:
     python render-mermaid.py INPUT.md OUTPUT_DIR
 
 Writes OUTPUT_DIR/<name>.md plus diagram-N.png beside it. Publish that copy:
-    uvx md2cf -A <parent-id> -t "Title" OUTPUT_DIR/<name>.md
+    ./publish.sh OUTPUT_DIR/<name>.md <parent-id>
 
 Requires `npx` (renders with `@mermaid-js/mermaid-cli`, downloaded on first run).
 """
