@@ -10,11 +10,11 @@ paths:
 
 **Apply when:** writing, editing, or formatting Markdown (`.md`) files.
 
-This style guide follows the [markdownlint](https://github.com/DavidAnson/markdownlint) rule set as a baseline, with a global preference for 2-space indentation and explicit blank lines around code blocks.
+This style guide draws on the [markdownlint](https://github.com/DavidAnson/markdownlint) rule set, with a global preference for 2-space indentation and explicit blank lines around code blocks. No linter is run: check a file against this guide rule by rule, since a linter misses the rules that matter most here (wrapping style, list density, enumerations).
 
-## 1. Automated Tooling
+## 1. Line Wrapping
 
-Use `markdownlint` as the baseline linter. MD013 (line length) is not enforced: wrapping prose is optional, but keep one style within a file — either hard-wrap every paragraph or none.
+Wrapping prose is optional, but keep one style within a file — either hard-wrap every paragraph or none.
 
 ## 2. Spacing and Alignment
 
