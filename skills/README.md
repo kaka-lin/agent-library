@@ -10,6 +10,7 @@
 | ---- | ---- | ---- |
 | 準則型 | `analyzing-fastapi-projects` | 分析 FastAPI 專案架構的框架與重點 |
 | 準則型 | `git-commit-helper` | 依 staged 變更寫 Conventional Commits 訊息 |
+| 流程型 | `api-doc-html` | 把 API 文件的 Markdown 產生成 HTML 版本並驗證一致 |
 | 流程型 | `generate-paper-notes` | 讀論文並產出 `README.md` 與 `paper_notes.md` |
 | 流程型 | `generate-weekly-report` | 掃描 Git log 產出目標導向的週報 |
 | 流程型 | `i18n-restructure-md` | 把 Markdown 文件重組成 `en/`、`zh-TW/` 雙語結構 |
