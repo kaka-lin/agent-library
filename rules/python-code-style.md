@@ -304,12 +304,24 @@ timeout = 30  # Seconds; upstream SLA guarantees < 10s response
 ### 6.3 Section Headers
 
 For longer scripts or example files, a single-line comment is sufficient to
-separate logical sections. Follow the **Google style** — keep it minimal:
+separate logical sections. Follow the **Google style** — keep it minimal.
+
+Order a module by kind: constants, then classes, then the helper functions,
+then `main()`, then the `if __name__ == "__main__":` guard, which runs at import
+time and must come after everything it calls. A module without `main()` stops
+after its helpers. Data types and exceptions that a class's signatures name go
+before that class, and a table that refers to functions, such as a dispatch
+dict, goes right after the last of them.
 
 ```python
 # Constants
 MAX_RETRY_ATTEMPTS = 3
 DEFAULT_TIMEOUT_SECONDS = 30
+
+
+# Classes
+class WikiClient:
+    ...
 
 
 # Helpers
@@ -320,6 +332,10 @@ def build_url(base: str, path: str) -> str:
 # Main
 def main() -> None:
     ...
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 A section header follows four rules:
@@ -552,3 +568,28 @@ class CreateUserRequest(BaseModel):
 For a file a human edits, apply the strict model settings in
 [python-architecture.md](python-architecture.md#5-configuration-and-secrets),
 which also says what belongs in such a file in the first place.
+
+### 8.4 One Pass, One Function
+
+When two functions read the same input and repeat the same work to produce two
+answers, write one function that returns both — a tuple for two values, a small
+dataclass for three or more. Two functions over one pass read the files twice,
+and the two copies of the loop drift apart.
+
+```python
+# Bad — the detail files are read twice, by two loops that must agree
+def detail_rows(raw_dir: Path) -> list[str]: ...
+def included_counts(raw_dir: Path) -> dict[str, int]: ...
+
+# Good — one read, both answers
+def detail_rows(raw_dir: Path) -> tuple[list[str], dict[str, int]]: ...
+```
+
+Signs a second function should be a second return value:
+
+- Its body calls the first, or copies the first one's loop.
+- Every caller calls both, on the same input.
+- It exists only to return one field of what the first already computed.
+
+Keep them apart when most callers need only one answer and the other is costly
+to compute, or when the two answers change for different reasons.
