@@ -31,7 +31,7 @@ MAX_WIDTH = 760
 MAX_PORTRAIT_WIDTH = 400
 
 IMAGE_TAG = re.compile(r'<ac:image([^>]*)>(\s*<ri:attachment ri:filename="([^"]+)")')
-PAGE_ID_IN_URL = re.compile(r"/pages/(\d+)")
+PAGE_ID_IN_URL = re.compile(r"/(?:pages|folder)/(\d+)")
 SPACE_IN_URL = re.compile(r"/spaces/([^/]+)/")
 
 
