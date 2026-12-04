@@ -1,6 +1,6 @@
 # 🛠️ Agent Skills
 
-本目錄的每個子資料夾是一個 skill，核心檔案為 `SKILL.md`；從上游複製的 skill 另外放在 `third-party/`。部署後 Claude Code、Codex、Antigravity 三個 Agent 共用。Skill 是什麼、怎麼寫，見 [docs/skill.md](../docs/skill.md)。
+本目錄的每個子資料夾是一個 skill，核心檔案為 `SKILL.md`；從上游複製的 skill 另外放在 `third-party/`，部署後 Claude Code、Codex、Antigravity 三個 Agent 共用。用 plugin 或安裝程式裝的工具不放在這裡，清單見 [external.md](external.md)。Skill 是什麼、怎麼寫，見 [docs/skill.md](../docs/skill.md)。
 
 ## 自己寫的 Skills
 
@@ -69,3 +69,7 @@
 | ---- | ---- |
 | `grilling` | 一輪輪問清楚需求，每題附建議答案；`tooling-policy.md` 指定的「問清楚需求」工具 |
 | `grill-me` | `grilling` 的手動入口，只在你輸入 `/grill-me` 時執行 |
+
+## 外部安裝的 Skills
+
+superpowers、ponytail、gstack、diagram-design 這類由各 Agent 的 plugin 機制或工具自己的安裝程式安裝，不放在本 repo，也不經過 `deploy.sh`。清單、各 Agent 的安裝指令和怎麼判斷該放哪一類，見 [external.md](external.md)。

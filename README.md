@@ -23,7 +23,7 @@
 | ---- | ---- |
 | `docs/` | AGENTS.md、Rules、SKILL.md 在三個 Agent 裡的用法說明 |
 | `rules/` | 全域入口 `global-rules.md`，以及需要時才讀的規則，見 [rules/README.md](rules/README.md) |
-| `skills/` | 每個子資料夾一個 skill，分準則型與流程型；從上游複製的放在 `skills/third-party/`。見 [skills/README.md](skills/README.md) |
+| `skills/` | 自己寫的 skill；從上游複製的放在 `skills/third-party/`；用 plugin 或安裝程式裝的不在 repo 裡，清單見 [skills/external.md](skills/external.md)。總覽見 [skills/README.md](skills/README.md) |
 | `deploy.sh` | 把 rules 和 skills 以 symlink 部署到三個 Agent |
 
 ## 🔗 部署方式
@@ -37,7 +37,7 @@
 | Skills（`skills/*`，逐資料夾） | `~/.claude/skills/` | `~/.agents/skills/` | `~/.gemini/config/skills/` |
 
 - **Skill 整個資料夾連過去**，而不是只連 `SKILL.md`：Codex 會略過本身是 symlink 的 `SKILL.md`，而且這樣才能和各 Agent 既有的 skills（gstack、plugins）並存在同一個目錄。
-- **Codex 的 skills 只放 `~/.agents/skills/`**：這是官方的個人 skills 位置。Codex 仍會掃描舊的 `~/.codex/skills/`，兩邊都放同一個 skill 會在清單裡出現兩次，所以部署不寫那裡。
+- **Codex 的 skills 只放 `~/.agents/skills/`**：這是官方的個人 skills 位置。Codex 仍會掃描舊的 `~/.codex/skills/`，兩邊都放同一個 skill 會在清單裡出現兩次，所以部署不寫那裡。這個目錄也放著 `npx skills add -g` 裝的本體（例如 agent-browser），部署只動本 repo 的名稱，整理時不要整個刪掉，見 [skills/external.md](skills/external.md)。
 - **Codex 不會自動載入 `~/.codex/rules/` 的規則**：它只讀全域入口 `~/.codex/AGENTS.md`，是入口裡的指示讓它在需要時去讀那裡的 `.md`。
 - **Antigravity 的入口和其他設定不在同一層**：全域入口是 `~/.gemini/GEMINI.md`，其餘規則和 skills 在 `~/.gemini/config/`。IDE、app 和 `agy` CLI 都讀這兩處。
 - **Antigravity 的 skills 不放 `~/.gemini/antigravity-cli/skills/`**：官網把它列為 CLI 的全域 skills 位置，但 `agy` 1.3.4 實測不讀它，只讀 `~/.gemini/config/skills/`。
@@ -49,6 +49,8 @@
 
 | 目錄 | 裡面是什麼 |
 | ---- | ---- |
+| `~/.claude/plugins/` | Claude Code 安裝的 plugin，例如 superpowers、ponytail |
+| `~/.gemini/config/plugins/` | Antigravity 安裝的 plugin（`agy plugin install`），例如 superpowers、ponytail |
 | `~/.codex/skills/` | Codex 內建的 `.system/`，以及 gstack 安裝給 Codex 的 `gstack-*` |
 | `~/.gemini/antigravity-cli/` | `agy` CLI 的對話、狀態、權限設定 `settings.json`；`skills/` 是 gstack 安裝給 Antigravity 的本體，`~/.gemini/config/skills/` 裡的 `gstack-*` 都連到這裡 |
 | `~/.gemini/antigravity-ide/` | IDE 的對話、狀態，以及內建 skills（`builtin/`） |
