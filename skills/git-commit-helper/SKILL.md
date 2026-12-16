@@ -17,6 +17,16 @@ Read the input in this order:
 
 If there is no staged diff, ask before writing a message.
 
+## Follow the Repository First
+
+Before writing, read how this repository already writes commits:
+
+1. `git log --oneline -10`
+2. A commitlint config (`commitlint.config.js`, `.commitlintrc*`), if present
+3. `CONTRIBUTING.md`, if present
+
+Where they differ from this skill (types, scopes, casing, footers), follow the repository.
+
 ## Output Format
 
 ```text
@@ -36,8 +46,12 @@ If there is no staged diff, ask before writing a message.
 | docs | Documentation |
 | style | Formatting / lint (no logic change) |
 | refactor | Refactor without behavior change |
+| perf | Performance improvement |
 | test | Add or update tests |
-| chore | Maintenance / tooling / CI |
+| build | Build system or dependencies |
+| ci | CI configuration |
+| chore | Other maintenance |
+| revert | Revert an earlier commit |
 
 ### Choosing Between `docs` and Behavioral Types
 
@@ -53,11 +67,16 @@ For example, editing a skill's examples so it starts producing a new commit form
 
 ## Writing Rules
 
+These apply to the whole message — summary line, body and footer:
+
+- Never include secrets, credentials, customer or organization names, emails or other personal data, even when the diff shows them; describe the technical change instead.
+
 ### Summary Line
 
 - Imperative mood (`add`, `fix`, `remove`)
 - ≤ 72 characters, including `type(scope):`
-- Capitalized first letter, no trailing period
+- Lowercase type; the description's casing follows the repository's recent commits, lowercase when there is no convention
+- No trailing period
 
 ### Scope
 
@@ -74,8 +93,8 @@ For example, editing a skill's examples so it starts producing a new commit form
 
 ### Footer
 
-- Reference issues: `Refs #123`, `Closes #456`.
-- Mark breaking changes with `!` after the type and a `BREAKING CHANGE:` footer.
+- Reference issues as Git trailers, `Token: value`: `Refs: #123`, `Closes: #456`. Git reads only this form as a trailer.
+- Mark breaking changes with `!` after the type and a `BREAKING-CHANGE:` footer. Write it with the hyphen: `BREAKING CHANGE:` has a space, so Git stops reading every trailer in the footer, `Refs:` included.
 
 ## Examples
 
@@ -103,5 +122,5 @@ A breaking change:
 ```text
 feat(api)!: change response format
 
-BREAKING CHANGE: Responses now follow the JSON:API specification.
+BREAKING-CHANGE: Responses now follow the JSON:API specification.
 ```
