@@ -48,9 +48,9 @@ DEV Community 有人寫了一個 [task-sizing skill][dev-sizing]，和本 repo �
 
 兩者都在開工前把需求問清楚，但定位不同：
 
-| 比較 | mattpocock `grilling`／`grill-me` | superpowers `brainstorming` |
+| 比較 | `mattpocock-grilling`／`mattpocock-grill-me` | superpowers `brainstorming` |
 | --- | --- | --- |
-| 觸發 | `grill-me` 只能手動（`/grill-me`）；`grilling` 可由 Agent 依政策主動呼叫 | 由 `using-superpowers` 的啟動指示要求每次創作前都跑 |
+| 觸發 | `mattpocock-grill-me` 只能手動（`/mattpocock-grill-me`）；`mattpocock-grilling` 可由 Agent 依政策主動呼叫 | 由 `using-superpowers` 的啟動指示要求每次創作前都跑 |
 | 做法 | 把決定畫成決策樹，一輪問完目前能問的題目，每題附建議答案 | 釐清目標、對象與成功條件，產出設計文件 |
 | 產出 | 只有雙方的共識，不寫檔案 | 設計文件，接著交給 `writing-plans` |
 | 硬性關卡 | 無；問到沒有疑問、使用者確認才動手 | 設計文件經使用者核准前不准寫程式 |
@@ -60,9 +60,9 @@ DEV Community 有人寫了一個 [task-sizing skill][dev-sizing]，和本 repo �
 
 本政策的分工：
 
-- **S、M 有未決定的事**：用 `grilling`。
+- **S、M 有未決定的事**：用 `mattpocock-grilling`。
 - **L 或只有模糊想法**：用 `brainstorming`，因為後面的 `writing-plans` 需要它產出的設計文件。
-- **不混用**：同一件事不先 `grilling` 再 `brainstorming`。比較文章建議的混用法會把同一批問題問兩次，正是本政策要避免的開銷。
+- **不混用**：同一件事不先 `mattpocock-grilling` 再 `brainstorming`。比較文章建議的混用法會把同一批問題問兩次，正是本政策要避免的開銷。
 
 ## 💡 依研究做的調整
 

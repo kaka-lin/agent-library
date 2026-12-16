@@ -67,8 +67,10 @@
 
 | Skill | 用途 |
 | ---- | ---- |
-| `grilling` | 一輪輪問清楚需求，每題附建議答案；`tooling-policy.md` 指定的「問清楚需求」工具 |
-| `grill-me` | `grilling` 的手動入口，只在你輸入 `/grill-me` 時執行 |
+| `mattpocock-grilling` | 一輪輪問清楚需求，每題附建議答案；`tooling-policy.md` 指定的「問清楚需求」工具 |
+| `mattpocock-grill-me` | `mattpocock-grilling` 的手動入口，只在你輸入 `/mattpocock-grill-me` 時執行 |
+| `mattpocock-code-review` | 從「照不照 repo 規範」和「有沒有照 spec 做到」兩方面審查 diff，各派一個 subagent 平行審 |
+| `mattpocock-pr` | 寫 PR、MR 描述：用最小的圖示意改了什麼、附改動前後的證據、評估合併風險 |
 
 ## 外部安裝的 Skills
 

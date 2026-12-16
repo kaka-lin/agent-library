@@ -20,13 +20,13 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 先問自己：要做什麼、做到什麼程度，還有沒有只有使用者能決定的事？
 
 - **都清楚**：直接宣告等級。「清楚」指使用者已講明改什麼、改在哪，沒有要替使用者選的地方；措辭、位置、做法只要有一項得自己決定，就是沒講清楚。
-- **有幾個決定沒講清楚，心裡大致有方向**：照[要使用者決定的事](#不分等級的規則)那條用 `grilling` 問完，問到沒有疑問再宣告等級。它只問不寫文件，適合 S、M。
-- **只有模糊想法，或要做新功能、新模組**：這是 L，用 `brainstorming` 陪使用者把想法談成設計文件。不要先跑 `grilling` 再跑 `brainstorming`，同一件事問兩次。
+- **有幾個決定沒講清楚，心裡大致有方向**：照[要使用者決定的事](#不分等級的規則)那條用 `mattpocock-grilling` 問完，問到沒有疑問再宣告等級。它只問不寫文件，適合 S、M。
+- **只有模糊想法，或要做新功能、新模組**：這是 L，用 `brainstorming` 陪使用者把想法談成設計文件。不要先跑 `mattpocock-grilling` 再跑 `brainstorming`，同一件事問兩次。
 
 能從程式碼、文件或指令查到的事自己查，不拿去問使用者。
 
-- **使用者用問句時先回答，不動手**：「為什麼」「是不是」「要不要」這類問句，先回答並附建議；要不要改，用 `grilling` 問，等使用者確認才改。排版、命名、順序這類有慣例可循的問題，先查主流做法再回答。
-- **使用者表達偏好或不滿時，也先提出改法並等確認**：「我希望」「不希望」這類話是需求，不是動手的指令。先用 `grilling` 提出要改哪裡、怎麼寫，有替代方案一併列出，等使用者說改才改。
+- **使用者用問句時先回答，不動手**：「為什麼」「是不是」「要不要」這類問句，先回答並附建議；要不要改，用 `mattpocock-grilling` 問，等使用者確認才改。排版、命名、順序這類有慣例可循的問題，先查主流做法再回答。
+- **使用者表達偏好或不滿時，也先提出改法並等確認**：「我希望」「不希望」這類話是需求，不是動手的指令。先用 `mattpocock-grilling` 提出要改哪裡、怎麼寫，有替代方案一併列出，等使用者說改才改。
 
 ### 宣告等級
 
@@ -54,7 +54,7 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 
 單一模組內的行為改變或 bug 修正。
 
-- **規劃**：有未決定的事先用 `grilling` 問完，再在對話中給幾句設計，等使用者核准後才動手。
+- **規劃**：有未決定的事先用 `mattpocock-grilling` 問完，再在對話中給幾句設計，等使用者核准後才動手。
 - **測試**：跑被改模組的測試。修 bug 一定附一個回歸測試，證明 bug 修好了且不會再回來。
 - **審查**：一次程式碼審查。
 
@@ -74,7 +74,7 @@ description: 依需求清楚程度與任務等級（S/M/L）決定要問多少�
 
 ## 不分等級的規則
 
-- **回覆送出前，結尾有要使用者決定的事，先用 `grilling` 問**：不論在開工前、做到一半或收尾，只要回覆裡出現給使用者選的問題（要不要改、選哪個、修哪幾項），就不在文字裡列，改用 `grilling` 一輪問完，每題附建議答案。只有一題也用同樣格式。skill 流程叫你直接修或直接列問題時也一樣。使用者說「直接做」時跳過。
+- **回覆送出前，結尾有要使用者決定的事，先用 `mattpocock-grilling` 問**：不論在開工前、做到一半或收尾，只要回覆裡出現給使用者選的問題（要不要改、選哪個、修哪幾項），就不在文字裡列，改用 `mattpocock-grilling` 一輪問完，每題附建議答案。只有一題也用同樣格式。skill 流程叫你直接修或直接列問題時也一樣。使用者說「直接做」時跳過。
 - **下結論前先查證事實**：版本、路徑、設定、工具現況都要用指令或官方文件確認。查不到就說查不到，不拿推測當結論。
 - **完成前拿出驗證證據**：測試輸出、指令結果。不說「應該好了」。
 - **單元測試只寫給純邏輯**：沒有程式碼的 skill，以及打 API 或執行外部工具的薄包裝，改用一次真實執行驗證，不寫單元測試。L 的 TDD 和 M 的回歸測試只適用於純邏輯。
@@ -96,7 +96,7 @@ superpowers、gstack、ponytail 有重疊的功能（例如規劃、審查、提
 
 | 動作 | Skill | 何時用 |
 | --- | --- | --- |
-| 問清楚需求 | mattpocock `grilling` | 任何時候有要使用者決定的事 |
+| 問清楚需求 | `mattpocock-grilling` | 任何時候有要使用者決定的事 |
 | 設計文件 | superpowers `brainstorming` | L |
 | 執行計畫 | superpowers `writing-plans` | L |
 | 先寫測試 | superpowers `test-driven-development` | L |
@@ -107,6 +107,7 @@ superpowers、gstack、ponytail 有重疊的功能（例如規劃、審查、提
 | 操作網頁、截圖 | `agent-browser` CLI | 全部，需要點擊、登入或看畫面時 |
 | 網頁 QA | gstack `qa-only` | M、L 動到網頁介面時 |
 | 資安審查 | gstack `cso` | L 涉及資安時 |
+| 寫 PR、MR 描述 | `mattpocock-pr` | 開 PR、MR 或更新描述時 |
 | 發版、部署 | gstack `ship`、`land-and-deploy` | 只在使用者要求時 |
 
 使用者單獨要求審查（「review 這段」「review PR」）時，依被審查的改動判定等級，再選上表的 skill。
@@ -115,7 +116,7 @@ superpowers、gstack、ponytail 有重疊的功能（例如規劃、審查、提
 
 - 規劃類：gstack `spec`、`office-hours`、`autoplan`、`plan-*-review`
 - 除錯類：gstack `investigate`
-- 審查類：superpowers `requesting-code-review`、內建 `/code-review`
+- 審查類：superpowers `requesting-code-review`、內建 `/code-review`、`mattpocock-code-review`。指名 `mattpocock-code-review` 時，結果照「審查只問會出事的問題」篩選，要問的事用 `mattpocock-grilling` 問
 - QA 類：gstack `qa`（會自己修 bug 並 commit）
 - 驗證類：superpowers `verification-before-completion`（「不分等級的規則」已要求完成前拿出驗證證據）
 - 瀏覽器類：gstack `browse`（`qa-only` 內部自己會用）、`mcp__claude-in-chrome__*`
