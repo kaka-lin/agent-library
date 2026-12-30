@@ -11,6 +11,8 @@
 | Python | `python-code-style.md`、`python-architecture.md` | 寫 Python 前兩份都要讀 |
 | Markdown | `markdown-code-style.md` | Markdown 撰寫樣式與排版準則 |
 | API 文件 | `api-doc-style.md` | `API_REFERENCE.md`、`THIRD_PARTY_APIS.md` 的寫法 |
+| 架構文件 | `architecture-doc-style.md` | `ARCHITECTURE.md` 放哪裡（一個程式一份，或服務地圖加每個功能一份）、程式導覽的寫法；規格書那段待補 |
+| 流程圖 | `diagram-style.md` | 文件裡的流程圖：要標出什麼、用哪個工具、檔名與匯出 |
 
 ## 本 repo 的設定
 

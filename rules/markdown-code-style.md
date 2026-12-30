@@ -10,7 +10,7 @@ paths:
 
 **Apply when:** writing, editing, or formatting Markdown (`.md`) files.
 
-This style guide draws on the [markdownlint](https://github.com/DavidAnson/markdownlint) rule set, with a global preference for 2-space indentation and explicit blank lines around code blocks. No linter is run: check a file against this guide rule by rule, since a linter misses the rules that matter most here (wrapping style, list density, enumerations).
+This style guide draws on the [markdownlint](https://github.com/DavidAnson/markdownlint) rule set. No linter is run: check a file against this guide rule by rule, since a linter misses the rules that matter most here (wrapping style, list density, enumerations).
 
 ## 1. Line Wrapping
 
@@ -147,7 +147,7 @@ Use a consistent ordered-list style throughout the document. When the numbering 
 
 ### 4.3 Hierarchical Nesting
 
-When organizing complex steps (e.g., in a workflow), use hierarchical nesting to group sub-tasks, commands, and details logically. Indent as in [Indentation](#21-indentation): 4 spaces under ordered items, 2 spaces under `-` items, relative to the marker.
+When organizing complex steps (e.g., in a workflow), use hierarchical nesting to group sub-tasks, commands, and details logically. Indent as in [Indentation](#21-indentation), relative to the marker.
 
 **Correct Hierarchical Structure:**
 
@@ -239,18 +239,6 @@ def hello_world():
     print("Hello, world!")
 ```
 
-**Correct (Nested):**
-
-````markdown
-1. First step
-
-    ```python
-    print("Indented content")
-    ```
-
-2. Second step
-````
-
 **Incorrect (no language tag, then an indented code block):**
 
 ````markdown
@@ -317,6 +305,10 @@ See §3 for the schema.
 See section 3 for the schema.
 ````
 
+### 6.4 Link Text
+
+Name a linked document by its title, not its file name: `[Orders API Reference](API_REFERENCE.md)`. A title still makes sense once the document is published to a site without files. Use the file name or path only when the file itself is the subject, such as source code, a configuration file or a rule file an agent loads.
+
 ## 7. Emphasis
 
 Use `**` for bold and one of `_` or `*` for italic consistently within a document, and only when it adds meaning.
@@ -324,17 +316,3 @@ Use `**` for bold and one of `_` or `*` for italic consistently within a documen
 ## 8. Language and Tone
 
 Write clearly and directly: active voice, consistent terminology and naming, parallel structure in lists and headings.
-
-## 9. Summary
-
-Follow these core rules in every Markdown file:
-
-- Use 2 spaces for unordered list indentation, 4 spaces for ordered lists.
-- Leave blank lines around headings, lists, code blocks, and blockquotes.
-- Always add a blank line before a nested code block inside a list item.
-- Use fenced code blocks with language identifiers.
-- Keep heading levels in order.
-- Use `-` for unordered lists.
-- Write three or more parallel items with their own details as a list, not a comma-separated sentence.
-- Keep ordered-list formatting consistent.
-- Prefer semantic structure (H1-H6) over visual tricks (e.g., bolded pseudo-headers).

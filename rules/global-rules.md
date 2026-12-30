@@ -31,6 +31,8 @@ read it again.
 | Writing or modifying Python | `python-code-style.md` **and** `python-architecture.md` — both, because a change that looks local is exactly the one that adds a second entry point or puts a credential in the wrong file. Manage packages with uv |
 | Writing Markdown | `markdown-code-style.md` |
 | `API_REFERENCE.md`, `THIRD_PARTY_APIS.md` or their HTML twins | `api-doc-style.md`, in addition to the Markdown rule |
+| `ARCHITECTURE.md` or its HTML twin | `architecture-doc-style.md`, in addition to the Markdown rule |
+| Drawing a flow diagram for a document | `diagram-style.md` |
 
 ## Precedence
 

@@ -22,10 +22,8 @@ APIs it calls (`THIRD_PARTY_APIS.md`) — and any HTML twin. Pages generated fro
 an OpenAPI description (Swagger UI, Redoc, FastAPI's `/docs`) are out of scope:
 they come from the code.
 
-This guide assumes [markdown-code-style.md](markdown-code-style.md) — 2-space
-nested bullets, blank lines around blocks, fenced code with a language
-identifier, anchors instead of section numbers. Only the API-specific rules are
-here.
+This guide assumes [markdown-code-style.md](markdown-code-style.md). Only the
+API-specific rules are here.
 
 ## 1. What the Document Covers
 
@@ -62,7 +60,8 @@ reader debugging the caller compares against: the parameter values it sends
 ## 2. Section Skeleton
 
 A domain gets one `##`; each endpoint under it gets one `###`. Inside an
-endpoint the order is fixed:
+endpoint the order is fixed, request before response, because the reader arrives
+with a request they are trying to build:
 
 1. ``### <Name>`` — a short name for what the endpoint does (`Get an order`),
     then the method and path alone on the next line in backticks
@@ -74,10 +73,9 @@ endpoint the order is fixed:
     effect that isn't there.
 3. **Request example** — a `curl` command in a ```` ```bash ```` fence, on
     every endpoint, GET included. Every required field plus the optional ones a
-    caller commonly sends; values that change per call are placeholders, values
-    the caller always sends are literal. The Parameters and Body tables own the
-    full list. Where fields are mutually exclusive, show the source a real
-    integrator sends. See [The Request Example](#4-the-request-example).
+    caller commonly sends. The Parameters and Body tables own the full list.
+    Where fields are mutually exclusive, show the source a real
+    integrator sends. See [The Request Example](#3-the-request-example).
 4. `**Parameters**` table — only when the path or query carries parameters.
 5. ``**Body** `<content type>` `` table — only when the request has a body.
 6. Notes on the tables, as a bullet list directly under them.
@@ -98,22 +96,14 @@ order:
 3. Authentication: one line on the scheme, then bullets for what it requires —
     permission scopes, lifetime, how it is renewed.
 
-Write the base URL itself, never the config key that holds it: the URL is a fact
-of the API, and the reader should not need a second file to learn where a call
-goes. When some endpoints sit outside the versioned root — token endpoints often
-do — name them under the version bullet, keep their path lines unversioned, and
-say in their description that the path carries no version.
+When some endpoints sit outside the versioned root — token endpoints often do —
+name them under the version bullet, keep their path lines unversioned, and say in
+their description that the path carries no version.
 
 A prerequisite that makes every call fail — separate billing, a provider
 setting — goes here once rather than per endpoint.
 
-## 3. Request Before Response
-
-Order is example → params → response → errors. The reader arrives holding a
-request they are trying to build, so they need the request first; the response
-matters after they can send one.
-
-## 4. The Request Example
+## 3. The Request Example
 
 A static document has no button to send a request from the page, so the reader
 tries a call by pasting it into a terminal. Every endpoint therefore carries the
@@ -140,15 +130,12 @@ curl -X POST https://api.example.com/v1/labels \
 - **The flag is the content type**: `-H 'Content-Type: application/json'` with
   `-d '{…}'` for JSON, `-d` for `application/x-www-form-urlencoded`, `-F` for
   `multipart/form-data`, `--data-binary @file` for raw bytes. The example and
-  the Body label say the same thing. `key=value` lines in a ```` ```text ````
-  fence are not what goes over the wire for either form encoding.
+  the Body label say the same thing.
 - **A GET puts its query in the URL**, quoted, so `&` reaches curl intact.
 - **The full URL**, base URL and version included, so the reader sees exactly
   where the call goes without assembling it.
 - **Include the auth and every header the call needs**, so the command runs once
   the placeholders are filled in, the way Stripe's carry `-u` on every example.
-  The Parameters table still leaves them out; the domain's `##` describes them
-  once.
 - **Placeholders are `<NAME>` in upper snake case**, where `NAME` is the row in
   the Parameters or Body table, or the response field the value comes from,
   with camel case split: `order_id` becomes `<ORDER_ID>`, `uploadUrl` becomes
@@ -160,7 +147,7 @@ curl -X POST https://api.example.com/v1/labels \
 - **Every placeholder sits inside single quotes**, or the shell reads `<` as a
   redirect.
 
-## 5. The Parameters Table
+## 4. The Parameters Table
 
 Every path and query parameter gets a row under `**Parameters**`, ahead of the
 Body table. A parameter mentioned only in prose (`Query: limit=100`) is one the reader has
@@ -200,7 +187,7 @@ Two kinds of parameter need a decision:
   API returned. Give it a row anyway, so the reader can see what the URL is made
   of, and say where its value comes from.
 
-## 6. The Body Table
+## 5. The Body Table
 
 Label it ``**Body** `application/json` `` — the content type goes in the label,
 as a chip after the word, the way the status goes in the Response label. No
@@ -242,7 +229,7 @@ Two hard limits:
 - **Widest column last.** Put the long free-text column at the right edge so the
   narrow columns stay aligned.
 
-## 7. Notes Below the Table
+## 6. Notes Below the Table
 
 The table says *what*; the notes say *why*. Put the bullets directly under the
 table, one per thing that genuinely needs a reason — not one per field. Give
@@ -258,7 +245,7 @@ plainly about it, and a label repeated on every endpoint is noise.
 The reason is the point. A constraint stated without it reads as arbitrary, and
 the next person to touch the endpoint relaxes it.
 
-### 7.1 A Note Need Not Be a Field
+### 6.1 A Note Need Not Be a Field
 
 Key each bullet by a bolded concept, which is usually a field name in code
 formatting but does not have to be:
@@ -270,7 +257,7 @@ formatting but does not have to be:
 - **A cross-reference** — ``**`shipping` on the return endpoints**``, when
   another endpoint accepts the same object with different semantics.
 
-### 7.2 Enumerations Get Nested Bullets
+### 6.2 Enumerations Get Nested Bullets
 
 A note that lists cases follows the Markdown rule's "Enumerations Become
 Lists": nest a sub-bullet per case under a lead-in line, never a prose wall.
@@ -284,12 +271,12 @@ Lists": nest a sub-bullet per case under a lead-in line, never a prose wall.
   - `priority`, `same_day` — always faster than it
 ```
 
-### 7.3 Never Restate an Error
+### 6.3 Never Restate an Error
 
 Notes must not repeat a condition the error table owns. Point at it instead —
 "The codes are in the error table below." Two statements of one rule drift apart.
 
-## 8. The Response Section
+## 7. The Response Section
 
 Write ``**Response** `202 Accepted` `` — the status goes in the label so it is
 read before the body. Then the body in a fence.
@@ -304,9 +291,8 @@ carries the wrapper too. An example showing only `data`, with a note elsewhere
 saying the wrapper was dropped, reads as the real shape to anyone who lands on
 the endpoint from a link.
 
-Carry the HTTP reason phrase (`200 OK`, `201 Created`, `202 Accepted`,
-`302 Found`), not a `Status` prefix. The phrase states what the code means:
-`202 Accepted` already tells the reader the work is not done yet.
+Carry the HTTP reason phrase, not a `Status` prefix: `202 Accepted` already tells
+the reader the work is not done yet.
 
 For an asynchronous endpoint, say **why** it is asynchronous with a measured
 number, then where to poll:
@@ -322,13 +308,14 @@ progress UI. "May take a while" tells them nothing.
 Two things this section must get right:
 
 - **A job failure is not an HTTP error.** Once the request is accepted, failures
-  surface through the job's own error contract. Say so once here, link to the
-  taxonomy, and keep those failures out of the Errors table.
+  surface through the job's own error contract. Say so once here, with their
+  `code` / `reason` pair or a link to the taxonomy, and keep them out of the
+  Errors table.
 - **Do not split Response into success and error subsections.** The Errors table
   already is the error half. Splitting it reads as two competing contracts and
   guarantees one of them goes stale.
 
-### 8.1 Pagination
+### 7.1 Pagination
 
 Explain a paged list where it is first returned: in the response notes of the
 first list endpoint, not in a section of its own. The reader meets the `next`
@@ -350,7 +337,7 @@ why the link still carries the parent's id, and how the caller knows it is
 done. When the example shows a `next` link that the real data would not
 produce, say so, so the reader does not go looking for it.
 
-## 9. The Errors Table
+## 8. The Errors Table
 
 For an API you serve, three columns (`Status`, `` `code` ``, `When`), plus a
 `#` gutter when check order matters.
@@ -383,11 +370,8 @@ Below the table, note only what the rows cannot express:
 
 - **Codes deliberately merged**, and why. One `order_not_found` across three
   lookups is a security decision — separate codes would reveal which ids exist.
-- **Failures that land on the job, not the request**, with their `code` /
-  `reason` pair, so a reader does not go looking for an HTTP status that never
-  arrives.
 
-### 9.1 Errors of a Third-Party API
+### 8.1 Errors of a Third-Party API
 
 The caller cannot see the server's check order, so the table above does not
 apply. At the end of each service's domain, under its own `###`, show the error
@@ -401,12 +385,12 @@ envelope once in a fence, then what each code means:
 
 - **Only codes seen and confirmed.** The vendor's full catalogue is the vendor's
   documentation; copying it buries the few that matter here.
-- **No handling column.** What the program does with each code is its own
-  behaviour and belongs in the architecture document.
+- **No handling column**; see
+  [what to keep out](#1-what-the-document-covers).
 - **Facts about repeating a call stay**, because they are the API's: a
   publish that timed out may already have gone through.
 
-## 10. Documenting Known Gaps
+## 9. Documenting Known Gaps
 
 When an endpoint ships with a real gap, name it:
 
@@ -424,7 +408,7 @@ is absent — discovering it in production is worse than reading it here.
 Write it as a statement of current behaviour, not a `TODO`. Tracking belongs in
 the issue tracker; the reference documents what the API does today.
 
-## 11. Language and Tone
+## 10. Language and Tone
 
 - **One language: the readers' working language.** Present tense, active
   voice. Describe the API's behaviour, not the caller's journey.
@@ -435,25 +419,9 @@ the issue tracker; the reference documents what the API does today.
 - **Say where a thing is, directly.** "The URL is `https://…`", not a note that
   it is not under some other URL, or that the parameters listed are only
   illustrative.
-- **Explain why** wherever a constraint would otherwise look arbitrary —
-  billing, a security boundary, a vendor quirk. This is what separates a
-  reference from a restatement of the schema.
 
-## 12. The HTML Twin
+## 11. The HTML Twin
 
-When the repo keeps a `.html` beside the `.md`:
-
-- **Both files change in the same edit.** Never leave the twin for later — a
-  half-updated pair is worse than one stale file, because neither can be trusted.
-- **They must be content-equivalent, not byte-identical.** Styling is HTML-only:
-  a CSS gutter rule, chip padding, column widths, and table classes have no
-  Markdown expression. Say so when it comes up rather than trying to fake it in
-  Markdown.
-- **Scope styling to a class**, never to the bare element. A rule on `table`
-  reaches every table in the document; a rule on `table.ordered` reaches the one
-  that needs it.
-- **Generate it from the `.md` with the `api-doc-html` skill**, never by hand.
-  The skill renders the HTML and verifies it in one step.
-- **Verify by stripping markup from both files**, collapsing whitespace and
-  diffing the section you touched; only whitespace around code chips may
-  differ. The `api-doc-html` skill runs this check itself.
+When the repo keeps a `.html` beside the `.md`, regenerate it with the
+`doc-to-html` skill after every edit, in the same change. Never edit the HTML by
+hand: the next run replaces it.

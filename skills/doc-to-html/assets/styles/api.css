@@ -1,0 +1,20 @@
+/* Light or dark, following the reader's system. */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1216;
+    --panel: #161b22;
+    --panel-2: #11161d;
+    --border: #2a313a;
+    --fg: #e6edf3;
+    --muted: #9aa4af;
+    --accent: #58a6ff;
+    --accent-2: #7ee787;
+    --accent-3: #f0b429;
+    --code-bg: #0b1016;
+    --toc-bg: #0c1015;
+    --fg-2: #c9d1d9;
+    --text: #d6dde5;
+  }
+}

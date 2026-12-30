@@ -1,0 +1,82 @@
+/* Light and narrow, like a written proposal. */
+
+body {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.layout {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.content {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 34px;
+}
+
+h2 {
+  margin-top: 52px;
+  font-size: 24px;
+}
+
+h3 {
+  font-size: 19px;
+}
+
+h4 {
+  color: var(--fg);
+}
+
+:is(p, li, td, th) code {
+  color: #c4432b;
+  white-space: normal;
+}
+
+pre code {
+  color: var(--fg);
+  white-space: pre;
+}
+
+table {
+  min-width: 520px;
+  font-size: 15px;
+}
+
+th {
+  background: var(--panel);
+}
+
+/* Proposals use a blockquote for what is still undecided, so it stands out. */
+.content blockquote {
+  border-left-color: #d4a72c;
+}
+
+.content blockquote p {
+  color: var(--fg);
+}
+
+@media (min-width: 861px) {
+  .content {
+    padding: 48px 40px 96px;
+  }
+}
+
+@media print {
+  .layout {
+    display: block;
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .content {
+    max-width: none;
+    padding: 0;
+  }
+}

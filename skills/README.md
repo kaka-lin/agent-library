@@ -10,12 +10,14 @@
 | ---- | ---- | ---- |
 | 準則型 | `analyzing-fastapi-projects` | 分析 FastAPI 專案架構的框架與重點 |
 | 準則型 | `git-commit-helper` | 依 staged 變更寫 Conventional Commits 訊息 |
-| 流程型 | `api-doc-html` | 把 API 文件的 Markdown 產生成 HTML 版本並驗證一致 |
+| 流程型 | `to-doc` | 把對話結論或程式改動整理成給人看的功能說明或比較型文件，從方案到上線持續更新同一份，附使用流程圖 |
+| 流程型 | `doc-to-html` | 把 API 文件、架構文件、報告和方案的 Markdown 產生成 HTML 版本並驗證一致 |
 | 流程型 | `generate-paper-notes` | 讀論文並產出 `README.md` 與 `paper_notes.md` |
 | 流程型 | `generate-weekly-report` | 掃描 Git log 產出目標導向的週報 |
 | 流程型 | `i18n-restructure-md` | 把 Markdown 文件重組成 `en/`、`zh-TW/` 雙語結構 |
 | 流程型 | `memory-test` | Python 後端的記憶體洩漏測試流程 |
 | 流程型 | `publish-md-to-confluence` | 把 Markdown 發佈到 Confluence |
+| 流程型 | `tech-report` | 讀整個 repo，產生或更新技術報告 |
 
 ## 兩類 Skill：準則型與流程型
 
@@ -27,22 +29,6 @@
 | **Agent 的自由度** | **高**：依當下情境靈活運用 | **低**：照順序執行，不自由發揮 |
 | **典型觸發** | Agent 依任務情境自動載入 | 你[主動呼叫](#呼叫方式) |
 | **適用場景** | 「該遵守什麼原則與風格」 | 「下一步做什麼操作」 |
-
-以前流程型會另外寫成 workflow，現在一律寫成 skill，原因見 [docs/skill.md](../docs/skill.md#流程型-skill取代-workflow)。
-
-### 範例
-
-- **幫忙寫 Git Commit Message** 👉 **準則型（`git-commit-helper`）**
-
-  你希望 Agent 具備「好 commit 的專業知識」，自動分析並寫出符合規範的內容，而非照順序敲指令。
-
-- **把做好的網站部署上去** 👉 **流程型（例如 `deploy-app`）**
-
-  這件事容不得 Agent 發揮創意，順序錯了系統就會壞掉（先 build、再打包、再登入、再重啟）。
-
-- **分析一個未知的 FastAPI 專案架構** 👉 **準則型（`analyzing-fastapi-projects`）**
-
-  你希望 Agent 學會分析框架與重點，再依專案實際情況給出報告，而不是輸出固定格式。
 
 ## 呼叫方式
 
@@ -56,7 +42,7 @@
 
 1. 建立 `skills/<名稱>/SKILL.md`，資料夾名稱和 frontmatter 的 `name` 必須相同。
 2. frontmatter 填 `name` 與 `description`；`description` 同時寫「做什麼」和「什麼時候用」。
-3. 腳本、參考文件放在同一個資料夾裡，從 `SKILL.md` 以相對路徑引用。需要憑證時放 `.env`（已被 gitignore），並附一份 `.env.example`。
+3. 腳本和它的測試放 `scripts/`，參考文件放 `references/`，模板、CSS、圖片放 `assets/`，從 `SKILL.md` 以相對路徑引用；用不到的資料夾不建。需要憑證時在 skill 根目錄放 `.env`（已被 gitignore），並附一份 `.env.example`。
 4. 重跑 `./deploy.sh`。
 
 從上游複製 skill 的步驟不同，見 [third-party/README.md](third-party/README.md#新增第三方-skill)。
