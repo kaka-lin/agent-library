@@ -27,7 +27,7 @@ read it again.
 
 | Task | Read |
 | --- | --- |
-| Any development task | `tooling-policy.md`, and announce the task's tier before any work |
+| Any development task | `workflow-policy.md`, and announce the task's tier before any work |
 | Writing or modifying Python | `python-code-style.md` **and** `python-architecture.md` — both, because a change that looks local is exactly the one that adds a second entry point or puts a credential in the wrong file. Manage packages with uv |
 | Writing Markdown | `markdown-code-style.md` |
 | `API_REFERENCE.md`, `THIRD_PARTY_APIS.md` or their HTML twins | `api-doc-style.md`, in addition to the Markdown rule |
@@ -39,7 +39,7 @@ read it again.
 - **The repository's own configuration wins.** `pyproject.toml`,
   `.editorconfig` or a local `./rules/` overrides these rules; never change it
   to match them.
-- **`tooling-policy.md` overrides any skill's or plugin's "always invoke"
+- **`workflow-policy.md` overrides any skill's or plugin's "always invoke"
   mandate**, and the user's explicit instructions override the policy.
 - **If a rule file is missing from every location, stop and ask the user** where
   it is rather than guessing its content.
