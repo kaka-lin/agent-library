@@ -1,34 +1,27 @@
 # 🛠️ Agent Skills
 
-本目錄的每個子資料夾是一個 skill，核心檔案為 `SKILL.md`；從上游複製的 skill 另外放在 `third-party/`，部署後 Claude Code、Codex、Antigravity 三個 Agent 共用。用 plugin 或安裝程式裝的工具不放在這裡，清單見 [external.md](external.md)。Skill 是什麼、怎麼寫，見 [docs/skill.md](../docs/skill.md)。
+每個 skill 是 `<分類>/<名稱>/` 資料夾，核心檔案為 `SKILL.md`；從上游複製的 skill 放在 `third-party/`。部署後 Claude Code、Codex、Antigravity 三個 Agent 共用。用 plugin 或安裝程式裝的工具不放在這裡，清單見 [external.md](external.md)。Skill 是什麼、怎麼寫，見 [docs/skill.md](../docs/skill.md)。
 
 ## 自己寫的 Skills
 
-依內容分兩類，差別見[下方](#兩類-skill準則型與流程型)：
+依用途分資料夾。分類只方便在 repo 裡找，部署時會攤平，呼叫名稱不含分類：
 
-| 類型 | Skill | 用途 |
+| 資料夾 | 放什麼 |
+| ---- | ---- |
+| `docs/` | 產生、轉換、發布文件 |
+| `dev/` | 寫程式、分析、測試、commit |
+| `personal/` | 週報、考核、論文筆記 |
+
+| 分類 | Skill | 用途 |
 | ---- | ---- | ---- |
-| 準則型 | `analyzing-fastapi-projects` | 分析 FastAPI 專案架構的框架與重點 |
-| 準則型 | `git-commit-helper` | 依 staged 變更寫 Conventional Commits 訊息 |
-| 流程型 | `to-doc` | 把對話結論或程式改動整理成給人看的功能說明或比較型文件，從方案到上線持續更新同一份，附使用流程圖 |
-| 流程型 | `doc-to-html` | 把 API 文件、架構文件、報告和方案的 Markdown 產生成 HTML 版本並驗證一致 |
-| 流程型 | `generate-paper-notes` | 讀論文並產出 `README.md` 與 `paper_notes.md` |
-| 流程型 | `generate-weekly-report` | 掃描 Git log 產出目標導向的週報 |
-| 流程型 | `i18n-restructure-md` | 把 Markdown 文件重組成 `en/`、`zh-TW/` 雙語結構 |
-| 流程型 | `memory-test` | Python 後端的記憶體洩漏測試流程 |
-| 流程型 | `publish-md-to-confluence` | 把 Markdown 發佈到 Confluence |
-| 流程型 | `tech-report` | 讀整個 repo，產生或更新技術報告 |
-
-## 兩類 Skill：準則型與流程型
-
-格式和部署方式完全相同，差別在內容怎麼寫：
-
-| 比較維度 | 🛠️ 準則型 | ⚡ 流程型 |
-| :--- | :--- | :--- |
-| **本質** | 提供**領域知識**、指導原則、最佳實踐 | 提供**固定順序**的執行步驟（SOP） |
-| **Agent 的自由度** | **高**：依當下情境靈活運用 | **低**：照順序執行，不自由發揮 |
-| **典型觸發** | Agent 依任務情境自動載入 | 你[主動呼叫](#呼叫方式) |
-| **適用場景** | 「該遵守什麼原則與風格」 | 「下一步做什麼操作」 |
+| [`docs/`](docs/) | `to-doc` | 把 PM 規格、和 Agent 的討論、和 PM 或主管的討論整理成同一份給人看的文件（功能說明或比較型），從方案到上線持續更新，附使用流程圖 |
+| [`docs/`](docs/) | `tech-report` | 讀整個 repo，產生或更新技術報告 |
+| [`docs/`](docs/) | `doc-to-html` | 把 API 文件、架構文件、報告和方案的 Markdown 產生成 HTML 版本並驗證一致 |
+| [`docs/`](docs/) | `publish-md-to-confluence` | 把 Markdown 發佈到 Confluence |
+| [`dev/`](dev/) | `git-commit-helper` | 依準備 commit 的改動寫 Conventional Commits 訊息；`workflow-policy.md` 指定的寫法 |
+| [`personal/`](personal/) | `generate-weekly-report` | 掃描 Git log 產出目標導向的週報，期間和格式沿用上一份 |
+| [`personal/`](personal/) | `write-self-review` | 對照原定目標與 git 紀錄，寫考核表單的自評、下期目標和結語 |
+| [`personal/`](personal/) | `generate-paper-notes` | 讀論文並產出 `README.md` 與 `paper_notes.md` |
 
 ## 呼叫方式
 
@@ -38,9 +31,17 @@
 | Codex | 依 `description` 判斷 | `$<名稱>`，或 `/skills` 選取 |
 | Antigravity | 依 `description` 判斷 | `/<名稱>` |
 
+## 控制數量
+
+Agent 從所有 skill 的名稱和描述裡挑，數量越多、描述越像，越容易選錯。
+
+- **做過 2～3 次、步驟固定了才做成 skill**。
+- **新增前先看能不能併進現有的**；和既有 skill 相近時，在 `description` 寫明什麼情況改用哪一個。
+- **每季看一次使用紀錄**，沒用到的就刪，需要時從 git 找回來。
+
 ## 新增 Skill
 
-1. 建立 `skills/<名稱>/SKILL.md`，資料夾名稱和 frontmatter 的 `name` 必須相同。
+1. 建立 `skills/<分類>/<名稱>/SKILL.md`。名稱不能和其他分類的 skill 重複，資料夾名稱和 frontmatter 的 `name` 必須相同。
 2. frontmatter 填 `name` 與 `description`；`description` 同時寫「做什麼」和「什麼時候用」。
 3. 腳本和它的測試放 `scripts/`，參考文件放 `references/`，模板、CSS、圖片放 `assets/`，從 `SKILL.md` 以相對路徑引用；用不到的資料夾不建。需要憑證時在 skill 根目錄放 `.env`（已被 gitignore），並附一份 `.env.example`。
 4. 重跑 `./deploy.sh`。
@@ -53,7 +54,7 @@
 
 | Skill | 用途 |
 | ---- | ---- |
-| `mattpocock-grilling` | 一輪輪問清楚需求，每題附建議答案；`tooling-policy.md` 指定的「問清楚需求」工具 |
+| `mattpocock-grilling` | 一輪輪問清楚需求，每題附建議答案；`workflow-policy.md` 指定的「問清楚需求」工具 |
 | `mattpocock-grill-me` | `mattpocock-grilling` 的手動入口，只在你輸入 `/mattpocock-grill-me` 時執行 |
 | `mattpocock-code-review` | 從「照不照 repo 規範」和「有沒有照 spec 做到」兩方面審查 diff，各派一個 subagent 平行審 |
 | `mattpocock-pr` | 寫 PR、MR 描述：用最小的圖示意改了什麼、附改動前後的證據、評估合併風險 |

@@ -22,8 +22,8 @@
 | 目錄 | 內容 |
 | ---- | ---- |
 | `docs/` | AGENTS.md、Rules、SKILL.md 在三個 Agent 裡的用法說明 |
-| `rules/` | 全域入口 `global-rules.md`，以及需要時才讀的規則，見 [rules/README.md](rules/README.md) |
-| `skills/` | 自己寫的 skill；從上游複製的放在 `skills/third-party/`；用 plugin 或安裝程式裝的不在 repo 裡，清單見 [skills/external.md](skills/external.md)。總覽見 [skills/README.md](skills/README.md) |
+| `rules/` | 全域入口 `global-rules.md`，流程政策 `workflow-policy.md`，以及依用途分成 `python/`、`docs/`、需要時才讀的規則，見 [rules/README.md](rules/README.md) |
+| `skills/` | 自己寫的 skill，依用途分成 `docs/`、`dev/`、`personal/`；從上游複製的放在 `third-party/`；用 plugin 或安裝程式裝的不在 repo 裡，清單見 [skills/external.md](skills/external.md)。總覽見 [skills/README.md](skills/README.md) |
 | `deploy.sh` | 把 rules 和 skills 以 symlink 部署到三個 Agent |
 
 ## 🔗 部署方式
@@ -33,15 +33,15 @@
 | 類型 | Claude Code | Codex | Antigravity（IDE、app、`agy` CLI） |
 | ---- | ---- | ---- | ---- |
 | 全域入口（`rules/global-rules.md`） | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/GEMINI.md` |
-| 其他規則（`rules/*.md`，逐檔） | `~/.claude/rules/` | `~/.codex/rules/` | `~/.gemini/config/rules/` |
-| Skills（`skills/*`，逐資料夾） | `~/.claude/skills/` | `~/.agents/skills/` | `~/.gemini/config/skills/` |
+| 其他規則（`rules/` 裡其餘的 `.md`，逐檔，不含分類） | `~/.claude/rules/` | `~/.codex/rules/` | `~/.gemini/config/rules/` |
+| Skills（`skills/<分類>/<名稱>/`，逐資料夾，不含分類） | `~/.claude/skills/` | `~/.agents/skills/` | `~/.gemini/config/skills/` |
 
 - **Skill 整個資料夾連過去**，而不是只連 `SKILL.md`：Codex 會略過本身是 symlink 的 `SKILL.md`，而且這樣才能和各 Agent 既有的 skills（gstack、plugins）並存在同一個目錄。
 - **Codex 的 skills 只放 `~/.agents/skills/`**：這是官方的個人 skills 位置。Codex 仍會掃描舊的 `~/.codex/skills/`，兩邊都放同一個 skill 會在清單裡出現兩次，所以部署不寫那裡。這個目錄也放著 `npx skills add -g` 裝的本體（例如 agent-browser），部署只動本 repo 的名稱，整理時不要整個刪掉，見 [skills/external.md](skills/external.md)。
 - **Codex 不會自動載入 `~/.codex/rules/` 的規則**：它只讀全域入口 `~/.codex/AGENTS.md`，是入口裡的指示讓它在需要時去讀那裡的 `.md`。
 - **Antigravity 的入口和其他設定不在同一層**：全域入口是 `~/.gemini/GEMINI.md`，其餘規則和 skills 在 `~/.gemini/config/`。IDE、app 和 `agy` CLI 都讀這兩處。
 - **Antigravity 的 skills 不放 `~/.gemini/antigravity-cli/skills/`**：官網把它列為 CLI 的全域 skills 位置，但 `agy` 1.3.4 實測不讀它，只讀 `~/.gemini/config/skills/`。
-- **只動本 repo 擁有的名稱**：同名的既有檔案或資料夾會先搬到 `~/.agent-library-backups/<時間>/`，保留原本在家目錄下的路徑，不刪除，也不留在 skills 目錄裡被當成 skill 掃描。
+- **只動本 repo 擁有的名稱**：同名的舊連結直接換掉；同名的真實檔案或資料夾不會動，腳本會印出路徑並以錯誤結束，自己移走或刪掉後再重跑。來源已從本 repo 刪除或改名的舊連結會自動移除。
 
 ### 不屬於本 repo、不要刪的目錄
 
@@ -60,7 +60,7 @@
 
 - **改 skill 內容**：存檔即生效；Claude Code 會在對話中即時讀到新版。
 - **改 rules 或全域入口**：檔案立即更新，但要開新對話才會載入。
-- **新增 rule 或 skill**：重跑 `./deploy.sh`。重跑沒有變動時只會印出摘要。
+- **新增、刪除、改名 rule 或 skill，或換分類**：重跑 `./deploy.sh`，隨時可以重跑。
 - **`gstack upgrade` 之後**：gstack 只更新 `~/.gemini/antigravity-cli/skills/`，不會在 `~/.gemini/config/skills/` 補連結。多出新的 `gstack-*` 時要手動補 symlink，否則 Antigravity 看不到。
 
 ## 🧪 修改 `deploy.sh` 之後
