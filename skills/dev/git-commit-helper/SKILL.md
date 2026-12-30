@@ -1,21 +1,19 @@
 ---
 name: git-commit-helper
-description: Generate clear Conventional Commits messages from staged Git changes only. Use when the user asks to write, draft or improve a commit message.
+description: Write clear Conventional Commits messages for the changes about to be committed. Use whenever drafting a commit message, including the draft shown to the user for confirmation at the end of a task, or when the user asks to write or improve one.
 ---
 
 # Git Commit Helper
 
-## Input: Staged Changes Only
+## Input: What Will Be Committed
 
-Describe exactly what `git diff --staged` contains — nothing unstaged, untracked or planned. A file that is not in the staged diff is not mentioned.
+Describe exactly what the commit will contain. A file that will not be in it is not mentioned.
 
-Read the input in this order:
+- **Something is staged**: `git diff --staged` is the commit. Ignore unstaged and untracked files.
+- **Nothing is staged**: the commit is the files this task changed. Read `git status --short`, `git diff -- <files>` and any new files, and list the files beside the draft so the user confirms both. Leave out changes the task did not make.
+- **The user pasted a diff or patch**: use that.
 
-1. `git diff --staged`
-2. `git diff`, only when the user says everything will be committed
-3. A staged diff or patch the user pasted
-
-If there is no staged diff, ask before writing a message.
+If it is unclear which changes belong in the commit, ask before writing. Drafting never stages or commits anything.
 
 ## Follow the Repository First
 
@@ -81,7 +79,7 @@ These apply to the whole message — summary line, body and footer:
 ### Scope
 
 - Optional, per the Conventional Commits spec.
-- Include it when the staged change maps to one clear area — it lets readers see the blast radius at a glance (`feat(auth):`, `refactor(db):`).
+- Include it when the change maps to one clear area — it lets readers see the blast radius at a glance (`feat(auth):`, `refactor(db):`).
 - Omit it when the change spans several areas with no single owner, or the project has no meaningful sub-areas (`chore: bump dependencies`).
 - Keep scope names consistent within a project; reuse existing ones.
 
@@ -89,7 +87,7 @@ These apply to the whole message — summary line, body and footer:
 
 - Explain **why** the change exists and its behavioral or structural impact.
 - Prefer bullet points.
-- One logical change per commit; if the staged diff mixes several, say so and suggest splitting.
+- One logical change per commit; if the changes mix several, say so and suggest splitting.
 
 ### Footer
 
