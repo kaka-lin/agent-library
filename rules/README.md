@@ -1,6 +1,6 @@
 # 📏 Agent Rules
 
-本目錄的規則部署後由 Claude Code、Codex、Antigravity 共用。Rules 是什麼、各 Agent 怎麼載入，見 [docs/rules.md](../docs/rules.md)；部署到哪裡，見[根目錄 README](../README.md#部署位置)。
+本目錄的規則部署後由 Claude Code、Codex、Antigravity 共用。Rules 是什麼、各 Agent 怎麼載入，見 [docs/rules.md](../docs/rules.md)；部署到哪裡，見[部署說明](../docs/deploy.md)。
 
 ## 分類
 

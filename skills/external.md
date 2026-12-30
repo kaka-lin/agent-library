@@ -92,7 +92,7 @@ cd ~/.claude/skills/gstack
 ```
 
 - **更新**：在 Claude Code 執行 `/gstack-upgrade`，會一起更新所有裝過的 Agent。
-- **Antigravity 的限制**：`--host agy` 只寫 `~/.gemini/antigravity-cli/skills/`，Antigravity app 和 IDE 讀的 `~/.gemini/config/skills/` 要手動補 symlink，見[根目錄 README 的日常維護](../README.md#-日常維護)。
+- **Antigravity 的限制**：`--host agy` 只寫 `~/.gemini/antigravity-cli/skills/`，Antigravity app 和 IDE 讀的 `~/.gemini/config/skills/` 要手動補 symlink，見[部署說明](../docs/deploy.md#-gstack-upgrade-之後)。
 
 ### agent-browser
 

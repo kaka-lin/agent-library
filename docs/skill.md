@@ -8,7 +8,7 @@ Agent 採**漸進載入**：啟動時只讀每個 skill 的 `name` 與 `descript
 
 ## 📂 檔案位置
 
-各 Agent 的 skills 目錄見[總表](./index.md#各-agent-讀哪些檔案)。每個 skill 是 `<skills 目錄>/<名稱>/SKILL.md`。本 repo 的 skills 怎麼部署到這些位置，見[根目錄 README](../README.md#-部署方式)。
+各 Agent 的 skills 目錄見[總表](./index.md#各-agent-讀哪些檔案)。每個 skill 是 `<skills 目錄>/<名稱>/SKILL.md`。本 repo 的 skills 怎麼部署到這些位置，見[部署說明](./deploy.md)。
 
 ## SKILL.md 規範
 
@@ -94,5 +94,6 @@ description: 驗證、建置、部署應用程式的完整流程。使用者要�
 ## 📚 參考來源
 
 - [Agent Skills 規格](https://agentskills.io/specification)
+- [Claude Code：Skills](https://code.claude.com/docs/en/skills)
 - [Codex：Skills](https://learn.chatgpt.com/docs/build-skills)
 - [Antigravity：Skills](https://antigravity.google/docs/skills)
