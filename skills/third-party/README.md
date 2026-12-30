@@ -18,7 +18,7 @@
 | ---- | ---- | ---- | ---- |
 | `mattpocock-grilling` | `skills/productivity/grilling` | `1fffdf0`（2026-12-09） | 無 |
 | `mattpocock-grill-me` | `skills/productivity/grill-me` | `fcf0071`（2026-08-15） | 第 7 行「Call the Skill tool with "grilling"」改成通用寫法並指向 `mattpocock-grilling`，因為 Codex 和 Antigravity 沒有 Skill tool |
-| `mattpocock-code-review` | `skills/engineering/code-review` | `665a2d0`（2026-12-14） | 第 13 行「沒有 issue tracker 就叫使用者跑 `/setup-matt-pocock-skills`」改成跳過 tracker、改用其他 spec 來源，因為沒有安裝 setup，規格放在 Confluence |
+| `mattpocock-code-review` | `skills/engineering/code-review` | `665a2d0`（2026-12-14） | 第 13 行「沒有 issue tracker 就叫使用者跑 `/setup-matt-pocock-skills`」改成跳過 tracker、改用其他 spec 來源，因為沒有安裝 setup，也不一定有 issue tracker |
 | `mattpocock-pr` | `skills/engineering/pr` | `e484a80`（2026-09-24） | 無；另附上游的 `CREDITS.md` |
 
 ## 檢查上游有沒有新版

@@ -1,7 +1,7 @@
 """Tests for md2html: a page renders as GitHub would, and verifies against its document.
 
 Run from the repository root:
-    uv run --with pytest --with markdown-it-py pytest skills/doc-to-html
+    uv run --with pytest --with markdown-it-py pytest skills/docs/doc-to-html
 """
 
 import md2html

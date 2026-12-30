@@ -14,7 +14,7 @@ skill's: `api-doc-style.md` for API documents, `architecture-doc-style.md` for `
 
 ```bash
 uv run <this-skill-dir>/scripts/md2html.py docs/THIRD_PARTY_APIS.md
-uv run <this-skill-dir>/scripts/md2html.py --style report docs/features/group-chat.md
+uv run <this-skill-dir>/scripts/md2html.py --style report docs/features/order-export.md
 ```
 
 - **Writes the `.html` beside the `.md`**, replacing any existing one. The template and CSS are

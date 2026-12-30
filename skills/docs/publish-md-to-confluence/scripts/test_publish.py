@@ -2,7 +2,7 @@
 
 Run from the repository root:
     uv run --no-project --with pytest --with md2cf --with pillow --with requests \
-        pytest skills/publish-md-to-confluence
+        pytest skills/docs/publish-md-to-confluence
 """
 
 import re
@@ -44,7 +44,7 @@ def test_only_a_heading_that_repeats_the_title_is_dropped(convert_text):
     assert "<h1>Intro</h1>" in convert_text("# Intro\n\nText.\n", title="Page").body
 
 
-LINKS = """[users](#get-api-users) [second](#notes-1) [diary](#heartbeat_diary) [gone](#missing)
+LINKS = """[users](#get-api-users) [second](#notes-1) [release](#release_notes) [gone](#missing)
 
 ## `GET /api/users`
 
@@ -52,9 +52,9 @@ LINKS = """[users](#get-api-users) [second](#notes-1) [diary](#heartbeat_diary) 
 
 ## Notes
 
-## Heartbeat diary
+## Release notes
 
-## heartbeat_diary
+## release_notes
 
 ```text
 ## Not a heading
@@ -65,7 +65,7 @@ LINKS = """[users](#get-api-users) [second](#notes-1) [diary](#heartbeat_diary) 
 
 def test_in_page_links_use_confluence_anchors(convert_text, capsys):
     body = convert_text(LINKS).body
-    for anchor in ("GET-%2Fapi%2Fusers", "Notes.1", "heartbeat_diary", "missing"):
+    for anchor in ("GET-%2Fapi%2Fusers", "Notes.1", "release_notes", "missing"):
         assert f'href="#{anchor}"' in body
     assert "[kept](#notes)" in body
     assert capsys.readouterr().err == "  warning: no heading for link #missing\n"
@@ -124,8 +124,8 @@ def test_an_image_used_twice_is_fine(convert_text, tmp_path):
         ("---\ntitle: X\n---\n# API\n\nText.\n", "<h1>API</h1>\n<p>Last updated: 2026-12-17</p>"),
         ("Text only.\n", "<p>Last updated: 2026-12-17</p>"),
         (
-            "# 群聊\n\n狀態：草案｜更新日期：2026-12-28\n",
-            "<h1>群聊</h1>\n<p>狀態：草案｜更新日期：2026-12-28</p>",
+            "# 匯出訂單\n\n狀態：草案｜更新日期：2026-12-28\n",
+            "<h1>匯出訂單</h1>\n<p>狀態：草案｜更新日期：2026-12-28</p>",
         ),
     ],
 )
@@ -219,11 +219,11 @@ def test_changed_date_comes_from_git(tmp_path: Path, monkeypatch):
 @pytest.fixture
 def repository(tmp_path):
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/API.md").write_text("# Eden API\n\n## `GET /api/users`\n")
+    (tmp_path / "docs/API.md").write_text("# Sample API\n\n## `GET /api/users`\n")
     (tmp_path / "docs/DRAFT.md").write_text("# Draft\n")
     (tmp_path / "app.py").write_text("")
     git(tmp_path, "init")
-    git(tmp_path, "remote", "add", "origin", "git@gitlab.example.com:team/eden.git")
+    git(tmp_path, "remote", "add", "origin", "git@gitlab.example.com:team/app.git")
     git(tmp_path, "add", ".")
     git(tmp_path, "commit", "--no-gpg-sign", "-m", "x")
     git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
@@ -235,7 +235,7 @@ def test_links_point_at_pages_or_the_repository(repository, convert_text, capsys
         site = "https://x.atlassian.net/wiki"
 
         def find_page(self, space_id, title):
-            return {"_links": {"webui": "/pages/7"}} if title == "Eden API" else None
+            return {"_links": {"webui": "/pages/7"}} if title == "Sample API" else None
 
     body = convert_text(
         "[a](API.md) [b](API.md#get-apiusers) [c](DRAFT.md#x) [d](../app.py) [e](../docs/)\n"
@@ -243,13 +243,13 @@ def test_links_point_at_pages_or_the_repository(repository, convert_text, capsys
         '```html\n<a href="API.md">\n```\n'
     ).body
     body = link_files(FakeConfluence(), "1", repository / "docs/ARCHITECTURE.md", body)
-    blob = "https://gitlab.example.com/team/eden/-/blob/main"
+    blob = "https://gitlab.example.com/team/app/-/blob/main"
     assert re.findall(r'<a href="([^"]+)"', body) == [
         "https://x.atlassian.net/wiki/pages/7",
         "https://x.atlassian.net/wiki/pages/7#GET-%2Fapi%2Fusers",
         f"{blob}/docs/DRAFT.md#x",
         f"{blob}/app.py",
-        "https://gitlab.example.com/team/eden/-/tree/main/docs",
+        "https://gitlab.example.com/team/app/-/tree/main/docs",
         "https://e.com",
         "#A",
         "gone.md",

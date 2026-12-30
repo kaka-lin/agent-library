@@ -423,24 +423,3 @@ required.
 - A registry, factory, or `SharedContext` object built for a single
   implementation — build the registry or interface when the second
   implementation arrives, as [Pluggable Backends](#3-pluggable-backends) says.
-
-## 8. Mapping to This Org's Systems
-
-- **Live captioning** (`ai-live-captioning-api`) → **Pattern 5**. A per-session
-  pipeline of `Thread` subclasses (`PullerThread` → `TranscriberThread` →
-  translation) wired by a `SessionManager`, communicating over `Queue`s.
-  Continuous stream + blocking Whisper + per-session lifecycle → the correct fit;
-  do not "modernise" it into async.
-- **Eden image/scene generation** (`ai-eden-service`) → between **Pattern 2 and
-  3**. One-shot, I/O-bound vendor calls, a few seconds each. Today it is
-  `asyncio.create_task` + a DB job row (a hand-rolled Pattern 2.5: pollable but
-  not durable — a restart orphans `running` jobs). Upgrade path if reliability
-  matters is **Taskiq** (Redis already in the stack, and Taskiq has a Redis
-  broker), not threads.
-- **Tarot publishing** (`langlive-ai-streamer`, skill `lang-tarot-post`) →
-  [Settings Shared by Pluggable Backends](#51-settings-shared-by-pluggable-backends).
-  `platforms.PLATFORMS` maps `threads`, `instagram` and `langlive` to classes
-  built as `Platform(config)`; each has its own `config.yaml` block with its
-  `base_url`, and the two Meta platforms a `token:` block. Tokens live in
-  `<PLATFORM>_ACCESS_TOKEN`, a name `tokens.py` derives; LangLive has no `token:`
-  block because it logs in on every run.
