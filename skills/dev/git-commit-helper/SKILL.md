@@ -85,8 +85,11 @@ These apply to the whole message — summary line, body and footer:
 
 ### Body
 
-- Explain **why** the change exists and its behavioral or structural impact.
-- Prefer bullet points.
+- Leave it out when the summary line already says everything, as with a typo or a rename.
+- Otherwise open with one or two sentences on **why** the change exists: the problem, or what was wrong before. The diff already shows what changed.
+- Take the reason from the diff, the conversation or a linked issue. If none of them shows it, ask the user; never invent one.
+- Add bullets after that only for several parallel changes the reader needs listed. Never write a body of bullets alone.
+- Wrap lines at 72 characters.
 - One logical change per commit; if the changes mix several, say so and suggest splitting.
 
 ### Footer
@@ -98,27 +101,41 @@ These apply to the whole message — summary line, body and footer:
 
 Match the form to the change, not habit.
 
-With a scope — one clear area:
+No body — the summary line says it all:
 
 ```text
-feat(auth): add JWT authentication
-
-- Implement token-based login
-- Add token validation middleware
+docs: fix typo in the setup guide
 ```
 
-Without a scope — a cross-cutting change:
+A reason in prose — most changes:
 
 ```text
 fix: prevent crash on null profile data
 
-Add null checks before accessing nested fields.
+Accounts created through SSO have no profile until their first edit, so
+opening the settings page crashed for them.
+```
+
+A reason, then bullets — several parallel changes, with a scope for the one clear area:
+
+```text
+feat(auth): add JWT authentication
+
+Server-side sessions tie each user to one instance, which blocks running
+more than one behind the load balancer.
+
+- Issue a signed token at login
+- Validate the token in middleware
+- Expire tokens after 24 hours
 ```
 
 A breaking change:
 
 ```text
 feat(api)!: change response format
+
+Clients had to special-case every endpoint because each returned its own
+shape.
 
 BREAKING-CHANGE: Responses now follow the JSON:API specification.
 ```
