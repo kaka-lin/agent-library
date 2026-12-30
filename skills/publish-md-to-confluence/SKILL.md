@@ -5,79 +5,73 @@ description: Publish or update a Markdown file as a Confluence Cloud page with m
 
 # Publish Markdown to Confluence
 
-Publish a Markdown file to a Confluence page. [`md2cf`](https://github.com/iamjackg/md2cf) converts the Markdown to Confluence storage format; the bundled `publish.py`, run through `uv` (no install), then calls the REST API. Re-running the same command **updates the same page** (it matches by title), so it is also the sync path.
+`scripts/publish.sh` publishes one Markdown file as a Confluence Cloud page. Running it again **updates the same page**, matched by title, so it is also how a page is kept in sync. The Markdown is never changed.
 
-What `publish.py` adds over the `md2cf` CLI:
+Not for Notion, Google Docs, or Confluence Server/Data Center.
 
-- **Images get a size.** Each image is centred and shown at its own width, capped at 760px (Confluence's page body) or 400px for a portrait image. Without a width, Confluence's editor pins every image at its pixel width on the next save and wide ones overflow the page.
-- **Attachments are reused.** Only files the page lacks, or whose size changed, are uploaded. The `md2cf` CLI re-uploads every attachment through an endpoint Confluence Cloud rejects with 415, so its updates fail.
+## What the Page Gets
 
-Not for Notion, Google Docs, or Confluence Server/Data Center with SSO-only auth (no API token).
+Every document:
+
+- **An updated date** under the title, `更新日期：` or `Last updated:` by the document's main language: the file's last commit date, or today when it has uncommitted changes. A document whose opening already states one keeps its own.
+- **No repeated title.** An opening H1 identical to the page title is left out, because Confluence shows the title itself.
+- **Working in-page links.** `[text](#anchor)` is pointed at Confluence's anchor for the heading. A link with no matching heading is left alone and printed as a warning.
+- **Working file links.** A relative link to a `.md` file whose title matches a page in the space opens that page; any other goes to the file in its GitLab or GitHub repository. Each is printed, with a warning for a file that is missing or not on the default branch yet.
+- **A table of contents** where the file has a `[[_TOC_]]` line, three levels deep.
+- **Coloured panels** for GitHub alerts such as `> [!NOTE]`. Plain quotes stay quotes.
+- **Expand sections** for `<details>` blocks, titled by their `<summary>`.
+- **Sized images**, centred, at most 760px wide, or 400px for a portrait one. An image is uploaded only when the page lacks it or its content changed.
+- **Tables as wide as the text**, all the same width, with columns sized by their content. A row that fills only its first cell becomes a group heading.
+- **Joined paragraphs.** Confluence would show each hard-wrapped line as a line break. Chinese lines are joined without a space.
+
+API documents, recognised by an endpoint such as `` `GET /api/users` `` on its own in a third-level heading, line or table cell, also get:
+
+- **Coloured method badges** on those endpoints.
+- **A table of contents of two levels**, so it does not list every endpoint.
 
 ## 1. Setup
 
-- `uv` installed (provides `uvx`).
-- Credentials in `<this-skill-dir>/.env`, copied from `.env.example`. `.env` is gitignored; never commit it.
-- Confluence **Cloud** auth is basic auth: `CONFLUENCE_USERNAME` is the account email and `CONFLUENCE_PASSWORD` an [API token](https://id.atlassian.com/manage-profile/security/api-tokens) — the names `publish.py` reads. Do NOT use `--token` or `CONFLUENCE_TOKEN` — that is the Server/DC bearer token and returns 401 on Cloud.
-- `CONFLUENCE_HOST` is the REST API base and must end with `/wiki/rest/api` (`https://<site>.atlassian.net/wiki/rest/api`); otherwise `space/<KEY>` returns 404.
-- **Never put the API token on the command line**; it leaks to shell history. Keep it in `.env`.
+- Install `uv`.
+- Copy `.env.example` to `.env` in this folder and fill it in; its comments explain each value. Never commit or print `.env`, and never put the API token on the command line.
 
 ## 2. Prepare the File
 
-Do these before the first dry-run. Each step writes a prepared copy; never edit the source document.
+Skip what does not apply. Each step writes a copy; never edit the source document.
 
-- **Page title.** `md2cf` reads only two front matter keys, `title` and `labels`, and strips front matter before upload. Put the title there:
+- **Title.** It comes from `-t`, else front matter `title:`, else the H1. A new title creates a second page, so to rename one, rename it in Confluence first.
 
-    ```yaml
-    ---
-    title: Threads API Integration Plan
-    ---
-    ```
+- **Images** must be written `![alt](path)`; the file behind an HTML `<img>` is not uploaded. Publishing stops at two images with the same file name. A copy needs its images beside it at the same relative paths.
 
-    Without `title:`, the top-level heading is used; override with `-t "Some Title"`. Changing the title later creates a second page instead of renaming the first — rename the page in Confluence first. Front matter `labels` are not applied.
-
-- **Relative repo links become dead links.** Rewrite `](../path)` to the repository's web URL, taken from `git remote get-url origin` (converted to its https form) plus `/-/blob/<branch>/` on GitLab or `/blob/<branch>/` on GitHub. Adjust the `../` depth to the doc's location:
+- **SVG** is not shown by Confluence, so publishing stops at one. Put a PNG beside the copy, never in the repository, and point the copy's link at it. A diagram-design image is exported from its `.html` source, in that skill's folder:
 
     ```bash
-    sed 's#](\.\./#](<repo-web-url>/-/blob/main/#g' docs/ARCHITECTURE.md > /tmp/ARCHITECTURE.md
+    python3 scripts/export_png.py <repo>/docs/<folder>/images/<name>-flow.html <copy folder>/images/<name>-flow.png
     ```
 
-- **Confluence macros go in a `<div>`.** A table of contents, for example, survives every re-publish when it sits in the Markdown right under the H1. Without the `<div>`, `md2cf` escapes the tag and the page shows raw XML; GitHub and VS Code hide it:
+    This needs Python's Playwright and its Chromium; activate the environment that has them. Without them, use `rsvg-convert -z 2 <svg> -o <png>`, whose fonts may differ. With neither, show diagram-design's install instructions and stop; never install them yourself.
 
-    ```html
-    <div><ac:structured-macro ac:name="toc" ac:schema-version="1"><ac:parameter ac:name="maxLevel">3</ac:parameter></ac:structured-macro></div>
-    ```
-
-    Write images as `![alt](path)`, never as HTML `<img>`: `md2cf` passes `<img>` through untouched, so the file is not uploaded and the image breaks.
-
-- **Mermaid renders as source, not diagrams.** If Confluence has no Mermaid app, pre-render each ` ```mermaid ` block to a PNG with the bundled helper (needs `npx`); `publish.py` uploads the PNGs as attachments. Run it last, on the output of the link rewrite if there was one:
+- **Mermaid** shows as source unless the site has a Mermaid app. Draw the blocks as PNGs, last, on the output of the other steps (needs `npx`):
 
     ```bash
-    python <this-skill-dir>/render-mermaid.py /tmp/ARCHITECTURE.md /tmp/out
+    python3 <this-skill-dir>/scripts/render-mermaid.py /tmp/ARCHITECTURE.md /tmp/out
     ```
 
-Publish the last prepared copy (here `/tmp/out/ARCHITECTURE.md`), or the source itself when no step applied.
+    If it reports `Could not find chrome-headless-shell`, set `PUPPETEER_EXECUTABLE_PATH` to an installed Chrome.
+
+- **Other Confluence macros** go inside a `<div>`; a bare one shows as raw XML.
 
 ## 3. Publish
 
-Use the bundled `publish.sh`. It loads `.env` and runs `publish.py`, which accepts the parent as a **page URL, a page id, a folder id, or a parent title**:
-
 ```bash
-<this-skill-dir>/publish.sh <file.md> [parent] [-s SPACE] [-t "Title"] [--dry-run]
+<this-skill-dir>/scripts/publish.sh <file.md> [parent] [-s SPACE] [-t "Title"] [--source <original.md>] [--dry-run]
 ```
 
-The space comes from `-s`, else from the parent URL's `/spaces/<KEY>/`, else from `CONFLUENCE_SPACE`. Pass `-s` when the parent is a bare id or title in another space.
+- **`parent`**: a page or folder URL, its id, or a page title. Without it, a new page goes to the top of the space and an existing one stays where it is.
+- **`-s`**: defaults to the space in the parent URL, then `CONFLUENCE_SPACE`. Pass it when the parent is an id or title in another space.
+- **`--source`**: the repository file behind a prepared copy. The copy is not in git, so without this the page gets no updated date, its file links stay dead, and warnings are printed.
 
-1. **Dry-run first.** It writes nothing but still needs valid host, space and credentials. It prints whether the page will be created or updated, each image's width, and which attachments it would upload, replace or keep:
+1. **Dry-run first** with `--dry-run`. It writes nothing, and prints whether the page will be created or updated and what happens to each link and image.
+2. **Before an update, check the page history for other editors.** The body is replaced, so edits made in Confluence are lost: if someone else has edited it, stop and ask the user.
+3. **Publish**, then open the page, or read it back through the API, and check that the images and tables are there.
 
-    ```bash
-    ./publish.sh /tmp/out/ARCHITECTURE.md <parent-page-id> --dry-run
-    ```
-
-2. **Publish or update.** Paste the parent page's URL as-is; the id is parsed from its `/pages/<id>/` segment. Omit the parent to publish at the top level of the space:
-
-    ```bash
-    ./publish.sh /tmp/out/ARCHITECTURE.md https://<site>.atlassian.net/wiki/spaces/<SPACE>/pages/<page-id>/<Title>
-    ```
-
-3. **Re-sync after edits**: repeat the preparation, then the same command. The page body is replaced, so edits made in Confluence are lost unless they are in the Markdown; check the page history for other editors first.
+After changing the scripts, run the tests as the first lines of `scripts/test_publish.py` say.
